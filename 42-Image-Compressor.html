@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>42. Image Compressor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    select, input[type="range"] {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    input[type="range"] { padding: 0; height: 8px; accent-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+    .quality-value { text-align: center; font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-top: 8px; }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .stat {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    .stat-value.smaller { color: var(--success); }
+    .stat-value.larger { color: var(--warning); }
+    .preview-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (max-width: 560px) { .preview-wrap { grid-template-columns: 1fr; } }
+    .preview-box {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .preview-box h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 6px;
+      background: repeating-conic-gradient(#333 0% 25%, #222 0% 50%) 50% / 16px 16px;
+    }
+    .note {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+    .note strong { color: var(--text); }
+    .download-btn { background: var(--success); margin-top: 12px; }
+    .download-btn:hover:not(:disabled) { background: #16a34a; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>42. Image Compressor</h1>
+    <p class="subtitle">Browser-only JPEG / WebP compressor. No server uploads.</p>
+
+    <div class="card">
+      <label for="fileInput">Upload an image</label>
+      <input type="file" id="fileInput" accept="image/*">
+
+      <div class="row">
+        <div>
+          <label for="format">Output format</label>
+          <select id="format">
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div>
+          <label for="quality">Quality</label>
+          <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.8">
+          <div class="quality-value" id="qualityValue">80%</div>
+        </div>
+      </div>
+
+      <button id="compressBtn" disabled>Compress Image</button>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Original</div>
+          <div class="stat-value" id="origSize">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Result</div>
+          <div class="stat-value" id="newSize">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Change</div>
+          <div class="stat-value" id="changePct">—</div>
+        </div>
+      </div>
+
+      <div class="preview-wrap">
+        <div class="preview-box">
+          <h3>Original</h3>
+          <img id="origPreview" alt="Original">
+        </div>
+        <div class="preview-box">
+          <h3>Compressed</h3>
+          <img id="compPreview" alt="Compressed">
+        </div>
+      </div>
+
+      <button class="download-btn" id="downloadBtn">Download Compressed Image</button>
+
+      <div class="note">
+        <strong>Transparency &amp; JPEG:</strong> JPEG does not support transparency. When you export a transparent image (e.g. PNG) as JPEG, transparent pixels are filled with a solid background (white by default). WebP can keep transparency when the source has an alpha channel.
+        <br><br>
+        <strong>Note:</strong> Results are not guaranteed to be smaller. High quality settings or already-compressed images can produce larger files.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const formatSelect = document.getElementById('format');
+    const qualitySlider = document.getElementById('quality');
+    const qualityValue = document.getElementById('qualityValue');
+    const compressBtn = document.getElementById('compressBtn');
+    const resultCard = document.getElementById('resultCard');
+    const origSizeEl = document.getElementById('origSize');
+    const newSizeEl = document.getElementById('newSize');
+    const changePctEl = document.getElementById('changePct');
+    const origPreview = document.getElementById('origPreview');
+    const compPreview = document.getElementById('compPreview');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let originalFile = null;
+    let compressedBlob = null;
+    let compressedUrl = null;
+
+    qualitySlider.addEventListener('input', () => {
+      qualityValue.textContent = Math.round(qualitySlider.value * 100) + '%';
+    });
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) {
+        compressBtn.disabled = true;
+        return;
+      }
+      originalFile = file;
+      compressBtn.disabled = false;
+      resultCard.classList.add('hidden');
+      if (compressedUrl) URL.revokeObjectURL(compressedUrl);
+      compressedBlob = null;
+      compressedUrl = null;
+    });
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    compressBtn.addEventListener('click', () => {
+      if (!originalFile) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+
+          // For JPEG, fill transparent areas with white
+          if (formatSelect.value === 'image/jpeg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          ctx.drawImage(img, 0, 0);
+
+          const quality = parseFloat(qualitySlider.value);
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              alert('Compression failed. Try a different format or quality.');
+              return;
+            }
+
+            if (compressedUrl) URL.revokeObjectURL(compressedUrl);
+            compressedBlob = blob;
+            compressedUrl = URL.createObjectURL(blob);
+
+            const origBytes = originalFile.size;
+            const newBytes = blob.size;
+            const change = ((newBytes - origBytes) / origBytes) * 100;
+
+            origSizeEl.textContent = formatBytes(origBytes);
+            newSizeEl.textContent = formatBytes(newBytes);
+            changePctEl.textContent = (change >= 0 ? '+' : '') + change.toFixed(1) + '%';
+            changePctEl.className = 'stat-value ' + (change < 0 ? 'smaller' : 'larger');
+
+            origPreview.src = e.target.result;
+            compPreview.src = compressedUrl;
+
+            resultCard.classList.remove('hidden');
+          }, formatSelect.value, quality);
+        };
+        img.onerror = () => alert('Could not load the image.');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(originalFile);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!compressedBlob) return;
+      const ext = formatSelect.value === 'image/webp' ? 'webp' : 'jpg';
+      const a = document.createElement('a');
+      a.href = compressedUrl;
+      a.download = 'compressed.' + ext;
+      a.click();
+    });
+  </script>
+</body>
+</html>

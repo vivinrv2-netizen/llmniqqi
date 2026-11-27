@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>45. Invoice Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 16px; color: var(--accent); }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.85rem; }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 60px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; align-items: end; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+    td input { padding: 8px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--border); }
+    button.secondary:hover { background: #475569; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    .totals {
+      margin-top: 20px;
+      text-align: right;
+      font-size: 1rem;
+    }
+    .totals div { margin: 6px 0; }
+    .totals .grand { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .note {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+
+    /* Print layout */
+    @media print {
+      body { background: white; color: black; padding: 0; }
+      .no-print { display: none !important; }
+      .card { border: none; padding: 0; margin: 0; background: white; }
+      input, textarea {
+        border: none !important;
+        background: transparent !important;
+        padding: 2px 0 !important;
+        color: black !important;
+      }
+      table { border: 1px solid #ccc; }
+      th, td { border-bottom: 1px solid #ddd; color: black; }
+      .totals { color: black; }
+      .totals .grand { color: black; }
+      h1, h2 { color: black; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="no-print">45. Invoice Generator</h1>
+    <p class="subtitle no-print">Create invoices with line items, discount, and tax. Use browser Print → Save as PDF.</p>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <h2>Seller</h2>
+          <div class="field">
+            <label>Name / Company</label>
+            <input type="text" id="sellerName" value="Your Company Name">
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <textarea id="sellerAddress">123 Business St
+City, State 12345</textarea>
+          </div>
+          <div class="field">
+            <label>Email / Phone</label>
+            <input type="text" id="sellerContact" value="billing@example.com">
+          </div>
+        </div>
+        <div>
+          <h2>Customer</h2>
+          <div class="field">
+            <label>Name / Company</label>
+            <input type="text" id="customerName" value="Customer Name">
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <textarea id="customerAddress">456 Client Ave
+City, State 67890</textarea>
+          </div>
+          <div class="field">
+            <label>Email / Phone</label>
+            <input type="text" id="customerContact" value="">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="field">
+          <label>Invoice number</label>
+          <input type="text" id="invoiceNo" value="INV-001">
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="invoiceDate">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Line items</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50%">Description</th>
+            <th style="width:15%">Qty</th>
+            <th style="width:20%">Unit price</th>
+            <th style="width:15%" class="no-print"></th>
+          </tr>
+        </thead>
+        <tbody id="lineItems"></tbody>
+      </table>
+      <div class="actions no-print">
+        <button type="button" id="addItem">+ Add item</button>
+      </div>
+
+      <div class="grid-2" style="margin-top: 20px;">
+        <div class="field">
+          <label>Discount amount</label>
+          <input type="number" id="discount" min="0" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label>Tax percentage (%)</label>
+          <input type="number" id="taxPct" min="0" step="0.01" value="0">
+        </div>
+      </div>
+
+      <div class="totals">
+        <div>Subtotal: <span id="subtotal">0.00</span></div>
+        <div>Discount: −<span id="discountDisplay">0.00</span></div>
+        <div>Taxable: <span id="taxable">0.00</span></div>
+        <div>Tax: <span id="taxAmount">0.00</span></div>
+        <div class="grand">Total: <span id="grandTotal">0.00</span></div>
+      </div>
+
+      <div class="actions no-print" style="margin-top: 24px;">
+        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+
+      <div class="note no-print">
+        Tax is applied after the discount. No jurisdiction-specific tax rules are assumed — enter the percentage that applies to you. Use your browser’s Print dialog and choose “Save as PDF” for a clean PDF.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lineItemsBody = document.getElementById('lineItems');
+    const discountInput = document.getElementById('discount');
+    const taxPctInput = document.getElementById('taxPct');
+    const subtotalEl = document.getElementById('subtotal');
+    const discountDisplay = document.getElementById('discountDisplay');
+    const taxableEl = document.getElementById('taxable');
+    const taxAmountEl = document.getElementById('taxAmount');
+    const grandTotalEl = document.getElementById('grandTotal');
+
+    document.getElementById('invoiceDate').valueAsDate = new Date();
+
+    function addRow(desc = '', qty = 1, price = 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="desc" value="${desc}" placeholder="Item description"></td>
+        <td><input type="number" class="qty" min="0" step="any" value="${qty}"></td>
+        <td><input type="number" class="price" min="0" step="0.01" value="${price}"></td>
+        <td class="no-print"><button type="button" class="danger remove-btn">Remove</button></td>
+      `;
+      lineItemsBody.appendChild(tr);
+      tr.querySelector('.remove-btn').addEventListener('click', () => {
+        tr.remove();
+        recalc();
+      });
+      tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalc));
+      recalc();
+    }
+
+    document.getElementById('addItem').addEventListener('click', () => addRow());
+
+    // Start with one empty row
+    addRow('Service or product', 1, 100);
+
+    function recalc() {
+      let subtotal = 0;
+      lineItemsBody.querySelectorAll('tr').forEach(tr => {
+        const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+        const price = parseFloat(tr.querySelector('.price').value) || 0;
+        subtotal += qty * price;
+      });
+      const discount = Math.max(0, parseFloat(discountInput.value) || 0);
+      const taxPct = Math.max(0, parseFloat(taxPctInput.value) || 0);
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const tax = afterDiscount * (taxPct / 100);
+      const total = afterDiscount + tax;
+
+      subtotalEl.textContent = subtotal.toFixed(2);
+      discountDisplay.textContent = discount.toFixed(2);
+      taxableEl.textContent = afterDiscount.toFixed(2);
+      taxAmountEl.textContent = tax.toFixed(2);
+      grandTotalEl.textContent = total.toFixed(2);
+    }
+
+    discountInput.addEventListener('input', recalc);
+    taxPctInput.addEventListener('input', recalc);
+  </script>
+</body>
+</html>

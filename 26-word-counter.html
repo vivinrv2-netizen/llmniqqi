@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>26. Word Counter</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #14b8a6; --primary-hover: #0d9488;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 600px; margin: 0 auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 20px; }
+    textarea {
+      width: 100%; height: 200px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; color: var(--text); font-size: 0.95rem;
+      outline: none; resize: vertical; font-family: inherit;
+    }
+    textarea:focus { border-color: var(--primary); }
+    .stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;
+    }
+    .stat {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; text-align: center;
+    }
+    .stat .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .stat .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+    .note {
+      margin-top: 16px; padding: 12px; background: rgba(20,184,166,0.1);
+      border: 1px solid rgba(20,184,166,0.3); border-radius: 10px;
+      font-size: 0.8rem; color: #5eead4; line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Word Counter</h1>
+    <p class="subtitle">Live text analysis</p>
+
+    <textarea id="text" placeholder="Paste or type your text here..." oninput="analyze()"></textarea>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Characters (with spaces)</div><div class="value" id="chars">0</div></div>
+      <div class="stat"><div class="label">Characters (no spaces)</div><div class="value" id="charsNoSpace">0</div></div>
+      <div class="stat"><div class="label">Words</div><div class="value" id="words">0</div></div>
+      <div class="stat"><div class="label">Sentences</div><div class="value" id="sentences">0</div></div>
+      <div class="stat"><div class="label">Paragraphs</div><div class="value" id="paragraphs">0</div></div>
+    </div>
+
+    <div class="note">
+      Word count splits on whitespace. Sentence count uses . ! ? as terminators (approximate). Paragraphs are blocks separated by blank lines.
+    </div>
+  </div>
+
+  <script>
+    function analyze() {
+      const text = document.getElementById('text').value;
+      document.getElementById('chars').textContent = text.length;
+      document.getElementById('charsNoSpace').textContent = text.replace(/\s/g, '').length;
+
+      const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).filter(w => w.length > 0).length;
+      document.getElementById('words').textContent = words;
+
+      const sentences = text.trim() === '' ? 0 : (text.match(/[.!?]+/g) || []).length || (text.trim() ? 1 : 0);
+      document.getElementById('sentences').textContent = sentences;
+
+      const paragraphs = text.trim() === '' ? 0 : text.split(/\n\s*\n/).filter(p => p.trim().length > 0).length;
+      document.getElementById('paragraphs').textContent = paragraphs;
+    }
+  </script>
+</body>
+</html>

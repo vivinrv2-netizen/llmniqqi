@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>44. QR Code Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+    textarea, select, input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--accent-hover); }
+    .qr-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    #qrcode { display: inline-block; }
+    #qrcode img, #qrcode canvas { display: block; }
+    .download-btn { background: var(--success); }
+    .download-btn:hover { background: #16a34a; }
+    .error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .note {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>44. QR Code Generator</h1>
+    <p class="subtitle">Generate QR codes locally from text or URL. No external service.</p>
+
+    <div class="card">
+      <label for="textInput">Text or URL</label>
+      <textarea id="textInput" placeholder="Enter text or a URL..."></textarea>
+
+      <div class="row">
+        <div>
+          <label for="size">Image size (px)</label>
+          <input type="number" id="size" min="100" max="800" value="256" step="16">
+        </div>
+        <div>
+          <label for="ecc">Error-correction level</label>
+          <select id="ecc">
+            <option value="L">L — Low (~7%)</option>
+            <option value="M" selected>M — Medium (~15%)</option>
+            <option value="Q">Q — Quartile (~25%)</option>
+            <option value="H">H — High (~30%)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="generateBtn">Generate QR Code</button>
+      <div id="errorMsg" class="error hidden"></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <div class="qr-wrap">
+        <div id="qrcode"></div>
+      </div>
+      <button class="download-btn" id="downloadBtn">Download PNG</button>
+      <div class="note">
+        Generated entirely in your browser with the qrcode.js library. Very long input may exceed capacity for the chosen size and error level — reduce text or lower the error-correction level if generation fails.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textInput = document.getElementById('textInput');
+    const sizeInput = document.getElementById('size');
+    const eccSelect = document.getElementById('ecc');
+    const generateBtn = document.getElementById('generateBtn');
+    const resultCard = document.getElementById('resultCard');
+    const qrcodeEl = document.getElementById('qrcode');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    let qrInstance = null;
+
+    // Approximate capacity limits (bytes) for Version 40, rough guide
+    const capacityGuide = {
+      L: 2953, M: 2331, Q: 1663, H: 1273
+    };
+
+    generateBtn.addEventListener('click', () => {
+      const text = textInput.value.trim();
+      errorMsg.classList.add('hidden');
+      qrcodeEl.innerHTML = '';
+      resultCard.classList.add('hidden');
+
+      if (!text) {
+        errorMsg.textContent = 'Please enter some text or a URL.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      const size = Math.min(800, Math.max(100, parseInt(sizeInput.value, 10) || 256));
+      sizeInput.value = size;
+      const level = eccSelect.value;
+
+      // Warn on very long input
+      if (text.length > capacityGuide[level]) {
+        errorMsg.textContent = 'Input is very long (' + text.length + ' characters). It may exceed the capacity for error level ' + level + ' (approx. ' + capacityGuide[level] + ' bytes). Try a shorter text or a lower error-correction level.';
+        errorMsg.classList.remove('hidden');
+      }
+
+      try {
+        qrInstance = new QRCode(qrcodeEl, {
+          text: text,
+          width: size,
+          height: size,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel[level]
+        });
+        resultCard.classList.remove('hidden');
+      } catch (err) {
+        errorMsg.textContent = 'Could not generate QR code. The input may exceed the library’s supported capacity for this size and error level. Shorten the text or choose a lower error-correction level.';
+        errorMsg.classList.remove('hidden');
+        resultCard.classList.add('hidden');
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const canvas = qrcodeEl.querySelector('canvas');
+      const img = qrcodeEl.querySelector('img');
+      let dataUrl = null;
+      if (canvas) {
+        dataUrl = canvas.toDataURL('image/png');
+      } else if (img) {
+        dataUrl = img.src;
+      }
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'qrcode.png';
+      a.click();
+    });
+  </script>
+</body>
+</html>

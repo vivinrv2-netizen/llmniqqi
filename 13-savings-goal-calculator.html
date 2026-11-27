@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13. Savings Goal Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #06b6d4;
+      --primary-hover: #0891b2;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    button {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    .results {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .results.show { display: block; }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .result-item .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .result-item .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .result-item.highlight .value {
+      color: var(--success);
+      font-size: 1.5rem;
+    }
+    .progress-section {
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .progress-header .pct {
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .progress-bar {
+      height: 14px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .achieved {
+      margin-top: 16px;
+      padding: 14px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 10px;
+      color: var(--success);
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+    .note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--warning);
+      line-height: 1.45;
+    }
+    .error {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Savings Goal Calculator</h1>
+    <p class="subtitle">No interest assumed · Simple monthly contribution</p>
+
+    <div class="form-group">
+      <label for="target">Target Amount ($)</label>
+      <input type="number" id="target" placeholder="e.g. 10000" min="0" step="any">
+    </div>
+
+    <div class="form-group">
+      <label for="current">Current Savings ($)</label>
+      <input type="number" id="current" placeholder="e.g. 2500" min="0" step="any">
+    </div>
+
+    <div class="form-group">
+      <label for="months">Number of Months Available</label>
+      <input type="number" id="months" placeholder="e.g. 12" min="1" step="1">
+    </div>
+
+    <button onclick="calculate()">Calculate</button>
+    <div class="error" id="error"></div>
+
+    <div class="results" id="results">
+      <div class="result-item highlight">
+        <span class="label">Monthly Contribution Required</span>
+        <span class="value" id="monthly">—</span>
+      </div>
+      <div class="result-item">
+        <span class="label">Amount Still Needed</span>
+        <span class="value" id="needed">—</span>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span>Progress toward goal</span>
+          <span class="pct" id="percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="achieved" id="achieved">
+        🎉 Goal already achieved!
+      </div>
+
+      <div class="note">
+        This calculator assumes no interest. Actual savings may grow with interest or investment returns.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(n) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(n);
+    }
+
+    function calculate() {
+      const target = parseFloat(document.getElementById('target').value);
+      const current = parseFloat(document.getElementById('current').value) || 0;
+      const months = parseInt(document.getElementById('months').value, 10);
+      const errorEl = document.getElementById('error');
+      const resultsEl = document.getElementById('results');
+      const achievedEl = document.getElementById('achieved');
+
+      errorEl.style.display = 'none';
+      resultsEl.classList.remove('show');
+      achievedEl.style.display = 'none';
+
+      if (isNaN(target) || target < 0) {
+        errorEl.textContent = 'Please enter a valid target amount (≥ 0).';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (current < 0) {
+        errorEl.textContent = 'Current savings cannot be negative.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (isNaN(months) || months <= 0) {
+        errorEl.textContent = 'Duration must be greater than zero months.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const needed = Math.max(0, target - current);
+      const monthly = needed / months;
+      const progress = target > 0 ? Math.min(100, (current / target) * 100) : (current > 0 ? 100 : 0);
+
+      document.getElementById('monthly').textContent = formatMoney(monthly);
+      document.getElementById('needed').textContent = formatMoney(needed);
+      document.getElementById('percent').textContent = progress.toFixed(1) + '%';
+      document.getElementById('progressFill').style.width = progress + '%';
+
+      if (current >= target) {
+        achievedEl.style.display = 'block';
+        document.getElementById('monthly').textContent = formatMoney(0);
+      }
+
+      resultsEl.classList.add('show');
+    }
+
+    document.querySelectorAll('input').forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') calculate();
+      });
+    });
+  </script>
+</body>
+</html>

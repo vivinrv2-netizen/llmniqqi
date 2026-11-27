@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10. Time-Zone Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0c1410;
+  --surface: #14201a;
+  --surface-2: #1a2b22;
+  --border: #243830;
+  --text: #e6f0ea;
+  --text-2: #9bb5a6;
+  --accent: #3ecf8e;
+  --accent-dim: rgba(62, 207, 142, 0.15);
+  --danger: #f07178;
+  --danger-dim: rgba(240, 113, 120, 0.15);
+  --warn: #e6c07b;
+  --warn-dim: rgba(230, 192, 123, 0.12);
+  --radius: 12px;
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  margin-bottom: 22px;
+  line-height: 1.45;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+input[type="date"],
+input[type="time"],
+select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+  color-scheme: dark;
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+}
+
+select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239bb5a6' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--accent);
+  color: #0a1a12;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  margin-top: 6px;
+}
+
+.btn:hover { background: #35b87c; }
+.btn:active { transform: scale(0.98); }
+
+.result-box {
+  margin-top: 20px;
+  display: none;
+}
+
+.result-box.show { display: block; }
+
+.result-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.result-card.dest {
+  border-color: var(--accent);
+}
+
+.result-label {
+  font-size: 0.75rem;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.result-time {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.result-meta {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+
+.warning {
+  background: var(--warn-dim);
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  color: var(--warn);
+  margin-bottom: 12px;
+  display: none;
+}
+
+.warning.show { display: block; }
+
+.error {
+  background: var(--danger-dim);
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  color: #f5a0a5;
+  margin-top: 16px;
+  display: none;
+}
+
+.error.show { display: block; }
+
+.resolve-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.resolve-btns button {
+  flex: 1;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.resolve-btns button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.4;
+}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow">Task 10</p>
+    <h1>Time-Zone Converter</h1>
+    <p class="desc">Convert date & time between IANA time zones. Accounts for DST. Detects ambiguous / nonexistent local times.</p>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="date">Date</label>
+        <input type="date" id="date" />
+      </div>
+      <div class="field">
+        <label for="time">Time</label>
+        <input type="time" id="time" step="1" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="from-tz">Source time zone</label>
+      <select id="from-tz"></select>
+    </div>
+
+    <div class="field">
+      <label for="to-tz">Destination time zone</label>
+      <select id="to-tz"></select>
+    </div>
+
+    <button class="btn" id="convert-btn">Convert</button>
+
+    <div class="error" id="error"></div>
+    <div class="warning" id="warning"></div>
+
+    <div class="result-box" id="result-box">
+      <div class="result-card">
+        <div class="result-label">Source</div>
+        <div class="result-time" id="src-time"></div>
+        <div class="result-meta" id="src-meta"></div>
+      </div>
+      <div class="result-card dest">
+        <div class="result-label">Destination</div>
+        <div class="result-time" id="dst-time"></div>
+        <div class="result-meta" id="dst-meta"></div>
+      </div>
+    </div>
+
+    <p class="hint">Uses IANA time-zone names. Daylight-saving time is handled automatically by the browser.</p>
+  </div>
+
+  <script>
+    // Common IANA time zones
+    const timeZones = [
+      "UTC",
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Los_Angeles",
+      "America/Toronto",
+      "America/Sao_Paulo",
+      "Europe/London",
+      "Europe/Paris",
+      "Europe/Berlin",
+      "Europe/Moscow",
+      "Asia/Dubai",
+      "Asia/Kolkata",
+      "Asia/Singapore",
+      "Asia/Tokyo",
+      "Asia/Shanghai",
+      "Australia/Sydney",
+      "Pacific/Auckland",
+      "Africa/Cairo",
+      "Africa/Johannesburg"
+    ];
+
+    const fromSel = document.getElementById("from-tz");
+    const toSel   = document.getElementById("to-tz");
+
+    timeZones.forEach(tz => {
+      const o1 = document.createElement("option");
+      o1.value = tz; o1.textContent = tz;
+      fromSel.appendChild(o1);
+
+      const o2 = document.createElement("option");
+      o2.value = tz; o2.textContent = tz;
+      toSel.appendChild(o2);
+    });
+
+    // Defaults
+    fromSel.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    toSel.value = "UTC";
+
+    // Today + current time
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    document.getElementById("date").value =
+      `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+    document.getElementById("time").value =
+      `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    function getOffsetString(date, timeZone) {
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone,
+          timeZoneName: "longOffset"
+        }).formatToParts(date);
+        const offsetPart = parts.find(p => p.type === "timeZoneName");
+        return offsetPart ? offsetPart.value : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function formatInZone(date, timeZone) {
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone,
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(date);
+    }
+
+    // Convert a local date+time in a given zone to a UTC Date
+    // Returns { date, ambiguous, nonexistent }
+    function localToUTC(dateStr, timeStr, timeZone) {
+      // Build a provisional ISO string and let the browser interpret it
+      // We use a binary-search style approach with Intl to find the correct UTC instant
+
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const [hh, mm, ss = 0] = timeStr.split(":").map(Number);
+
+      // Candidate UTC timestamps around the expected range
+      // Start with treating the local components as UTC, then adjust
+      let guess = Date.UTC(y, m - 1, d, hh, mm, ss);
+
+      // Refine using the formatter
+      function getLocalComponents(ts) {
+        const d = new Date(ts);
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone,
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit",
+          hour12: false
+        }).formatToParts(d);
+
+        const get = type => parts.find(p => p.type === type)?.value;
+        return {
+          year: +get("year"),
+          month: +get("month"),
+          day: +get("day"),
+          hour: +get("hour") % 24, // handle 24:00 edge
+          minute: +get("minute"),
+          second: +get("second")
+        };
+      }
+
+      // Iterative correction (usually converges in 1–2 steps)
+      for (let i = 0; i < 3; i++) {
+        const local = getLocalComponents(guess);
+        const desired = { year: y, month: m, day: d, hour: hh, minute: mm, second: ss };
+
+        const delta =
+          Date.UTC(desired.year, desired.month - 1, desired.day, desired.hour, desired.minute, desired.second) -
+          Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second);
+
+        if (delta === 0) break;
+        guess += delta;
+      }
+
+      // Check if the resulting local time matches what the user asked for
+      const finalLocal = getLocalComponents(guess);
+      const matches =
+        finalLocal.year === y &&
+        finalLocal.month === m &&
+        finalLocal.day === d &&
+        finalLocal.hour === hh &&
+        finalLocal.minute === mm &&
+        finalLocal.second === ss;
+
+      // Detect ambiguity (DST fall-back): try ±1 hour
+      let ambiguous = false;
+      let altGuess = null;
+
+      if (matches) {
+        // Check one hour earlier / later for another match
+        for (const offset of [-3600000, 3600000]) {
+          const candidate = guess + offset;
+          const loc = getLocalComponents(candidate);
+          if (
+            loc.year === y && loc.month === m && loc.day === d &&
+            loc.hour === hh && loc.minute === mm && loc.second === ss
+          ) {
+            ambiguous = true;
+            altGuess = candidate;
+            break;
+          }
+        }
+      }
+
+      return {
+        date: new Date(guess),
+        matches,
+        ambiguous,
+        altDate: altGuess ? new Date(altGuess) : null,
+        nonexistent: !matches
+      };
+    }
+
+    let lastAmbiguous = null;
+
+    function convert(preferEarlier = null) {
+      const dateStr = document.getElementById("date").value;
+      const timeStr = document.getElementById("time").value;
+      const fromTZ  = fromSel.value;
+      const toTZ    = toSel.value;
+
+      const errorEl   = document.getElementById("error");
+      const warningEl = document.getElementById("warning");
+      const resultBox = document.getElementById("result-box");
+
+      errorEl.classList.remove("show");
+      warningEl.classList.remove("show");
+      resultBox.classList.remove("show");
+
+      if (!dateStr || !timeStr) {
+        errorEl.textContent = "Please enter both date and time.";
+        errorEl.classList.add("show");
+        return;
+      }
+
+      const result = localToUTC(dateStr, timeStr, fromTZ);
+
+      if (result.nonexistent) {
+        errorEl.innerHTML = `
+          This local time does not exist in <strong>${fromTZ}</strong>
+          (usually because of a daylight-saving spring-forward gap).<br>
+          Please choose a different time.
+        `;
+        errorEl.classList.add("show");
+        return;
+      }
+
+      if (result.ambiguous && preferEarlier === null) {
+        lastAmbiguous = result;
+        warningEl.innerHTML = `
+          This local time is <strong>ambiguous</strong> in ${fromTZ}
+          (daylight-saving fall-back — the clock goes back).<br>
+          Which occurrence do you mean?
+          <div class="resolve-btns">
+            <button type="button" id="earlier-btn">Earlier (DST)</button>
+            <button type="button" id="later-btn">Later (Standard)</button>
+          </div>
+        `;
+        warningEl.classList.add("show");
+
+        document.getElementById("earlier-btn").onclick = () => convert(true);
+        document.getElementById("later-btn").onclick  = () => convert(false);
+        return;
+      }
+
+      // Resolve ambiguity if user chose
+      let utcDate = result.date;
+      if (result.ambiguous && preferEarlier !== null) {
+        // The earlier occurrence is the one with the larger UTC offset (still on DST)
+        // We approximate by taking the smaller timestamp as "earlier"
+        if (preferEarlier) {
+          utcDate = result.date < result.altDate ? result.date : result.altDate;
+        } else {
+          utcDate = result.date > result.altDate ? result.date : result.altDate;
+        }
+      }
+
+      // Format both sides
+      document.getElementById("src-time").textContent = formatInZone(utcDate, fromTZ);
+      document.getElementById("src-meta").textContent =
+        fromTZ + " · " + getOffsetString(utcDate, fromTZ);
+
+      document.getElementById("dst-time").textContent = formatInZone(utcDate, toTZ);
+      document.getElementById("dst-meta").textContent =
+        toTZ + " · " + getOffsetString(utcDate, toTZ);
+
+      resultBox.classList.add("show");
+    }
+
+    document.getElementById("convert-btn").addEventListener("click", () => convert(null));
+  </script>
+</body>
+</html>

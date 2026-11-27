@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>49. Random Team Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+    textarea, input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 160px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; margin-top: 16px; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--border); }
+    button.secondary:hover { background: #475569; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .team-card {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+    .team-card h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .team-card ul { list-style: none; }
+    .team-card li {
+      padding: 4px 0;
+      font-size: 0.95rem;
+    }
+    .warning {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .note {
+      background: rgba(236, 72, 153, 0.1);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+    .hidden { display: none; }
+    .copied { color: var(--success) !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>49. Random Team Generator</h1>
+    <p class="subtitle">Shuffle participants into balanced teams. One name per line.</p>
+
+    <div class="card">
+      <label for="names">Participants (one per line)</label>
+      <textarea id="names" placeholder="Alice&#10;Bob&#10;Carol&#10;Dave&#10;Eve&#10;Frank"></textarea>
+
+      <div class="row">
+        <div>
+          <label for="numTeams">Number of teams</label>
+          <input type="number" id="numTeams" min="2" max="50" value="2">
+        </div>
+        <button type="button" id="generateBtn">Generate Teams</button>
+      </div>
+
+      <div id="dupWarning" class="warning hidden"></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <div class="actions">
+        <button type="button" id="reshuffleBtn">Reshuffle</button>
+        <button type="button" class="secondary" id="copyBtn">Copy all teams</button>
+      </div>
+      <div class="teams-grid" id="teamsGrid"></div>
+      <div class="note">
+        Team sizes differ by at most one. Duplicate names are kept and flagged — they are not silently deleted.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const namesInput = document.getElementById('names');
+    const numTeamsInput = document.getElementById('numTeams');
+    const generateBtn = document.getElementById('generateBtn');
+    const resultCard = document.getElementById('resultCard');
+    const teamsGrid = document.getElementById('teamsGrid');
+    const dupWarning = document.getElementById('dupWarning');
+    const reshuffleBtn = document.getElementById('reshuffleBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    // Sample data
+    namesInput.value = 'Alice\nBob\nCarol\nDave\nEve\nFrank\nGrace\nHank';
+
+    function parseNames(text) {
+      return text.split(/\r?\n/).map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function findDuplicates(arr) {
+      const seen = new Map();
+      const dups = new Set();
+      arr.forEach(n => {
+        const key = n.toLowerCase();
+        if (seen.has(key)) dups.add(n);
+        else seen.set(key, true);
+      });
+      return [...dups];
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function distribute(names, numTeams) {
+      const shuffled = shuffle(names);
+      const teams = Array.from({ length: numTeams }, () => []);
+      shuffled.forEach((name, i) => {
+        teams[i % numTeams].push(name);
+      });
+      return teams;
+    }
+
+    function render(teams) {
+      teamsGrid.innerHTML = '';
+      teams.forEach((team, i) => {
+        const card = document.createElement('div');
+        card.className = 'team-card';
+        card.innerHTML = `<h3>Team ${i + 1} (${team.length})</h3><ul>${team.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>`;
+        teamsGrid.appendChild(card);
+      });
+      resultCard.classList.remove('hidden');
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function run() {
+      const names = parseNames(namesInput.value);
+      const numTeams = parseInt(numTeamsInput.value, 10);
+
+      if (names.length < 2) {
+        alert('Enter at least 2 participants.');
+        return;
+      }
+      if (!numTeams || numTeams < 2) {
+        alert('Number of teams must be at least 2.');
+        return;
+      }
+      if (numTeams > names.length) {
+        alert('Number of teams cannot exceed number of participants.');
+        return;
+      }
+
+      const dups = findDuplicates(names);
+      if (dups.length > 0) {
+        dupWarning.textContent = 'Duplicate names detected (kept as-is): ' + dups.join(', ');
+        dupWarning.classList.remove('hidden');
+      } else {
+        dupWarning.classList.add('hidden');
+      }
+
+      const teams = distribute(names, numTeams);
+      render(teams);
+      window._lastTeams = teams;
+    }
+
+    generateBtn.addEventListener('click', run);
+    reshuffleBtn.addEventListener('click', run);
+
+    copyBtn.addEventListener('click', () => {
+      if (!window._lastTeams) return;
+      const text = window._lastTeams.map((team, i) =>
+        `Team ${i + 1}:\n` + team.map(n => '  • ' + n).join('\n')
+      ).join('\n\n');
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy all teams';
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      }).catch(() => {
+        alert('Could not copy. Select and copy manually.');
+      });
+    });
+  </script>
+</body>
+</html>

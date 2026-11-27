@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Date Difference Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0c1410;
+  --surface: #14201a;
+  --surface-2: #1a2b22;
+  --border: #243830;
+  --text: #e6f0ea;
+  --text-2: #9bb5a6;
+  --accent: #3ecf8e;
+  --accent-dim: rgba(62, 207, 142, 0.15);
+  --danger: #f07178;
+  --danger-dim: rgba(240, 113, 120, 0.15);
+  --radius: 12px;
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  margin-bottom: 24px;
+  line-height: 1.45;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+input[type="date"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+  color-scheme: dark;
+}
+
+input[type="date"]:focus {
+  border-color: var(--accent);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--accent);
+  color: #0a1a12;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover { background: #35b87c; }
+.btn:active { transform: scale(0.98); }
+
+.result-box {
+  margin-top: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 16px;
+  display: none;
+}
+
+.result-box.show { display: block; }
+
+.result-box.error {
+  border-color: var(--danger);
+  background: var(--danger-dim);
+}
+
+.main-result {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.sub-result {
+  font-size: 0.95rem;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.sub-result strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 14px 0;
+}
+
+.note {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.error-text {
+  color: #f5a0a5;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.hint {
+  margin-top: 18px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.4;
+}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow">Task 8</p>
+    <h1>Date Difference Calculator</h1>
+    <p class="desc">Enter two dates. Shows total days elapsed and equivalent weeks + remaining days. Option to include the end date.</p>
+
+    <div class="field">
+      <label for="start">Start date</label>
+      <input type="date" id="start" />
+    </div>
+
+    <div class="field">
+      <label for="end">End date</label>
+      <input type="date" id="end" />
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="include-end" />
+      Include the end date in the count
+    </label>
+
+    <button class="btn" id="calc-btn">Calculate Difference</button>
+
+    <div class="result-box" id="result-box">
+      <div id="result-content"></div>
+    </div>
+
+    <p class="hint">Uses pure calendar dates — daylight-saving time changes do not affect the result.</p>
+  </div>
+
+  <script>
+    // Default end date to today
+    document.getElementById("end").valueAsDate = new Date();
+
+    function calculate() {
+      const startStr = document.getElementById("start").value;
+      const endStr   = document.getElementById("end").value;
+      const include  = document.getElementById("include-end").checked;
+      const box      = document.getElementById("result-box");
+      const content  = document.getElementById("result-content");
+
+      box.classList.remove("error", "show");
+
+      if (!startStr || !endStr) {
+        box.classList.add("show", "error");
+        content.innerHTML = '<div class="error-text">Please enter both dates.</div>';
+        return;
+      }
+
+      // Parse as local calendar dates (midnight) — avoids DST distortion
+      const start = new Date(startStr + "T00:00:00");
+      const end   = new Date(endStr   + "T00:00:00");
+
+      // Allow either order; we’ll take absolute difference
+      let earlier = start;
+      let later   = end;
+      let swapped = false;
+
+      if (start > end) {
+        earlier = end;
+        later   = start;
+        swapped = true;
+      }
+
+      // Difference in whole calendar days
+      const msPerDay = 24 * 60 * 60 * 1000;
+      let days = Math.round((later - earlier) / msPerDay);
+
+      // Optionally include the end date (+1)
+      if (include) {
+        days += 1;
+      }
+
+      const weeks = Math.floor(days / 7);
+      const remDays = days % 7;
+
+      box.classList.add("show");
+      content.innerHTML = `
+        <div class="main-result">${days.toLocaleString()} day${days !== 1 ? "s" : ""}</div>
+        <div class="sub-result">
+          <strong>Equivalent:</strong> ${weeks} week${weeks !== 1 ? "s" : ""} and ${remDays} day${remDays !== 1 ? "s" : ""}
+        </div>
+        <div class="divider"></div>
+        <div class="note">
+          ${include
+            ? "The end date <strong>is included</strong> in the count."
+            : "The end date is <strong>not included</strong> (classic “elapsed days”)."}
+          ${swapped ? "<br>Note: Start date was after End date — difference is still positive." : ""}
+          <br><br>
+          Calculation uses pure calendar dates, so daylight-saving time changes never affect the result.
+        </div>
+      `;
+    }
+
+    document.getElementById("calc-btn").addEventListener("click", calculate);
+
+    document.getElementById("start").addEventListener("change", () => {
+      if (document.getElementById("start").value && document.getElementById("end").value) calculate();
+    });
+    document.getElementById("end").addEventListener("change", () => {
+      if (document.getElementById("start").value && document.getElementById("end").value) calculate();
+    });
+    document.getElementById("include-end").addEventListener("change", () => {
+      if (document.getElementById("start").value && document.getElementById("end").value) calculate();
+    });
+  </script>
+</body>
+</html>

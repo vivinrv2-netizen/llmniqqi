@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>40. Aspect Ratio Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #8b5cf6; --primary-hover: #7c3aed;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 440px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; color: var(--text); font-size: 1rem; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .results {
+      margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+    }
+    .result-item {
+      display: flex; justify-content: space-between; margin-bottom: 12px;
+    }
+    .result-item .label { color: var(--muted); }
+    .result-item .value { font-weight: 700; font-size: 1.15rem; }
+    .result-item.highlight .value { color: var(--success); font-size: 1.3rem; }
+    .error { color: #f87171; font-size: 0.85rem; margin-top: 8px; display: none; }
+    .note {
+      margin-top: 16px; font-size: 0.8rem; color: var(--muted); line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Aspect Ratio Calculator</h1>
+    <p class="subtitle">Preserve ratio · Calculate missing side</p>
+
+    <div class="row">
+      <div class="form-group">
+        <label>Original Width</label>
+        <input type="number" id="ow" placeholder="1920" min="1" oninput="calc()">
+      </div>
+      <div class="form-group">
+        <label>Original Height</label>
+        <input type="number" id="oh" placeholder="1080" min="1" oninput="calc()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>New Width (leave empty to calculate)</label>
+      <input type="number" id="nw" placeholder="Optional" min="1" oninput="calc()">
+    </div>
+    <div class="form-group">
+      <label>New Height (leave empty to calculate)</label>
+      <input type="number" id="nh" placeholder="Optional" min="1" oninput="calc()">
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="results">
+      <div class="result-item">
+        <span class="label">Simplified Ratio</span>
+        <span class="value" id="ratio">—</span>
+      </div>
+      <div class="result-item highlight">
+        <span class="label">Calculated Dimension</span>
+        <span class="value" id="result">—</span>
+      </div>
+    </div>
+
+    <div class="note">
+      Enter original width & height, then either a new width or new height. The other dimension is calculated and rounded to the nearest whole number. Zero or negative values are rejected.
+    </div>
+  </div>
+
+  <script>
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+      while (b) { [a, b] = [b, a % b]; }
+      return a || 1;
+    }
+
+    function calc() {
+      const ow = parseFloat(document.getElementById('ow').value);
+      const oh = parseFloat(document.getElementById('oh').value);
+      const nw = parseFloat(document.getElementById('nw').value);
+      const nh = parseFloat(document.getElementById('nh').value);
+      const err = document.getElementById('error');
+      err.style.display = 'none';
+
+      if (!ow || !oh || ow <= 0 || oh <= 0) {
+        document.getElementById('ratio').textContent = '—';
+        document.getElementById('result').textContent = '—';
+        return;
+      }
+
+      const g = gcd(ow, oh);
+      document.getElementById('ratio').textContent = `${Math.round(ow/g)} : ${Math.round(oh/g)}`;
+
+      if (nw > 0 && (!nh || nh <= 0)) {
+        const calculated = Math.round(nw * (oh / ow));
+        document.getElementById('result').textContent = `Height = ${calculated}`;
+      } else if (nh > 0 && (!nw || nw <= 0)) {
+        const calculated = Math.round(nh * (ow / oh));
+        document.getElementById('result').textContent = `Width = ${calculated}`;
+      } else if (nw > 0 && nh > 0) {
+        document.getElementById('result').textContent = `Both provided (${nw} × ${nh})`;
+      } else {
+        document.getElementById('result').textContent = '—';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>31. Text Comparison Tool</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #8b5cf6; --added: #22c55e; --removed: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 900px; margin: 0 auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 20px; }
+    .inputs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;
+    }
+    label {
+      display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    textarea {
+      width: 100%; height: 180px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; color: var(--text); font-size: 0.9rem;
+      outline: none; resize: vertical; font-family: inherit;
+    }
+    textarea:focus { border-color: var(--primary); }
+    button {
+      background: var(--primary); color: white; border: none; border-radius: 10px;
+      padding: 12px 24px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-bottom: 20px;
+    }
+    .diff {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .pane {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: ui-monospace, monospace; font-size: 0.85rem;
+      line-height: 1.6; white-space: pre-wrap; max-height: 400px; overflow: auto;
+    }
+    .added { background: rgba(34,197,94,0.2); color: var(--added); }
+    .removed { background: rgba(239,68,68,0.2); color: var(--removed); }
+    .stats {
+      margin-top: 16px; display: flex; gap: 24px; font-size: 0.9rem; color: var(--muted);
+    }
+    .stats strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Text Comparison Tool</h1>
+    <p class="subtitle">Side-by-side line diff</p>
+
+    <div class="inputs">
+      <div>
+        <label>Original</label>
+        <textarea id="original" placeholder="Original text..."></textarea>
+      </div>
+      <div>
+        <label>Revised</label>
+        <textarea id="revised" placeholder="Revised text..."></textarea>
+      </div>
+    </div>
+
+    <button onclick="compare()">Compare</button>
+
+    <div class="diff">
+      <div>
+        <label>Original (removed highlighted)</label>
+        <div class="pane" id="left"></div>
+      </div>
+      <div>
+        <label>Revised (added highlighted)</label>
+        <div class="pane" id="right"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <span>Added lines: <strong id="addedCount">0</strong></span>
+      <span>Removed lines: <strong id="removedCount">0</strong></span>
+    </div>
+  </div>
+
+  <script>
+    // Simple LCS-based line diff
+    function compare() {
+      const orig = document.getElementById('original').value.split(/\r?\n/);
+      const rev = document.getElementById('revised').value.split(/\r?\n/);
+
+      // Build LCS
+      const m = orig.length, n = rev.length;
+      const dp = Array.from({length: m+1}, () => Array(n+1).fill(0));
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (orig[i-1] === rev[j-1]) dp[i][j] = dp[i-1][j-1] + 1;
+          else dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);
+        }
+      }
+
+      // Backtrack
+      const left = [], right = [];
+      let i = m, j = n;
+      let added = 0, removed = 0;
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && orig[i-1] === rev[j-1]) {
+          left.unshift({text: orig[i-1], type: 'same'});
+          right.unshift({text: rev[j-1], type: 'same'});
+          i--; j--;
+        } else if (j > 0 && (i === 0 || dp[i][j-1] >= dp[i-1][j])) {
+          left.unshift({text: '', type: 'empty'});
+          right.unshift({text: rev[j-1], type: 'added'});
+          added++;
+          j--;
+        } else {
+          left.unshift({text: orig[i-1], type: 'removed'});
+          right.unshift({text: '', type: 'empty'});
+          removed++;
+          i--;
+        }
+      }
+
+      document.getElementById('left').innerHTML = left.map(l =>
+        `<div class="${l.type === 'removed' ? 'removed' : ''}">${escapeHtml(l.text) || ' '}</div>`
+      ).join('');
+      document.getElementById('right').innerHTML = right.map(l =>
+        `<div class="${l.type === 'added' ? 'added' : ''}">${escapeHtml(l.text) || ' '}</div>`
+      ).join('');
+      document.getElementById('addedCount').textContent = added;
+      document.getElementById('removedCount').textContent = removed;
+    }
+    function escapeHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+  </script>
+</body>
+</html>

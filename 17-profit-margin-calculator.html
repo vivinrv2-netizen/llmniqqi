@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17. Profit Margin Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    button {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    .results {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .results.show { display: block; }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .result-item .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .result-item .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .result-item.highlight .value {
+      font-size: 1.5rem;
+    }
+    .result-item.positive .value { color: var(--success); }
+    .result-item.negative .value { color: var(--danger); }
+    .explanation {
+      margin-top: 20px;
+      padding: 14px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: #a5b4fc;
+      line-height: 1.5;
+    }
+    .explanation strong {
+      color: #c7d2fe;
+    }
+    .error {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Profit Margin Calculator</h1>
+    <p class="subtitle">Profit · Margin · Markup</p>
+
+    <div class="form-group">
+      <label for="revenue">Revenue ($)</label>
+      <input type="number" id="revenue" placeholder="e.g. 10000" min="0" step="any">
+    </div>
+
+    <div class="form-group">
+      <label for="costs">Total Costs ($)</label>
+      <input type="number" id="costs" placeholder="e.g. 6500" min="0" step="any">
+    </div>
+
+    <button onclick="calculate()">Calculate</button>
+    <div class="error" id="error"></div>
+
+    <div class="results" id="results">
+      <div class="result-item highlight" id="profitRow">
+        <span class="label">Profit</span>
+        <span class="value" id="profit">—</span>
+      </div>
+      <div class="result-item">
+        <span class="label">Profit Margin (% of Revenue)</span>
+        <span class="value" id="margin">—</span>
+      </div>
+      <div class="result-item">
+        <span class="label">Markup (% of Costs)</span>
+        <span class="value" id="markup">—</span>
+      </div>
+
+      <div class="explanation">
+        <strong>Margin vs Markup:</strong><br>
+        • <strong>Profit Margin</strong> = Profit ÷ Revenue × 100<br>
+        &nbsp;&nbsp;(what percentage of sales is profit)<br>
+        • <strong>Markup</strong> = Profit ÷ Costs × 100<br>
+        &nbsp;&nbsp;(how much you mark up your costs to set the price)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(n) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(n);
+    }
+
+    function formatPct(n) {
+      return n.toFixed(2) + '%';
+    }
+
+    function calculate() {
+      const revenue = parseFloat(document.getElementById('revenue').value);
+      const costs = parseFloat(document.getElementById('costs').value);
+      const errorEl = document.getElementById('error');
+      const resultsEl = document.getElementById('results');
+      const profitRow = document.getElementById('profitRow');
+
+      errorEl.style.display = 'none';
+      resultsEl.classList.remove('show');
+      profitRow.classList.remove('positive', 'negative');
+
+      if (isNaN(revenue) || revenue < 0) {
+        errorEl.textContent = 'Please enter a valid revenue (≥ 0).';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (isNaN(costs) || costs < 0) {
+        errorEl.textContent = 'Please enter valid total costs (≥ 0).';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const profit = revenue - costs;
+      document.getElementById('profit').textContent = formatMoney(profit);
+
+      if (profit > 0) profitRow.classList.add('positive');
+      else if (profit < 0) profitRow.classList.add('negative');
+
+      // Margin: profit / revenue
+      if (revenue === 0) {
+        document.getElementById('margin').textContent = '—';
+      } else {
+        document.getElementById('margin').textContent = formatPct((profit / revenue) * 100);
+      }
+
+      // Markup: profit / costs
+      if (costs === 0) {
+        document.getElementById('markup').textContent = '—';
+      } else {
+        document.getElementById('markup').textContent = formatPct((profit / costs) * 100);
+      }
+
+      resultsEl.classList.add('show');
+    }
+
+    document.querySelectorAll('input').forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') calculate();
+      });
+    });
+  </script>
+</body>
+</html>

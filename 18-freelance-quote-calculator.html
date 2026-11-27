@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18. Freelance Quote Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+    h2 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 22px 0 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .line-header {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0 4px;
+    }
+    .line-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+    input:focus { border-color: var(--primary); }
+    .line-total {
+      text-align: right;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding-right: 4px;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.icon {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 1rem;
+      border-radius: 8px;
+    }
+    button.icon:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    button.add {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+    }
+    button.add:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .extras {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .breakdown {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .bd-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .bd-row .label { color: var(--muted); }
+    .bd-row.total {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .bd-row.total .value { color: var(--success); }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .actions button {
+      flex: 1;
+      padding: 14px;
+      font-size: 1rem;
+    }
+    button.print {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.print:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--warning);
+      line-height: 1.45;
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: white;
+        color: black;
+        padding: 0;
+      }
+      .container {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        padding: 0;
+      }
+      button, .add, .icon, .actions button:not(.print) {
+        display: none !important;
+      }
+      input {
+        border: none;
+        background: transparent;
+        padding: 2px 0;
+        color: black;
+      }
+      .line-header, h2 { color: #555; }
+      .bd-row .label { color: #555; }
+      .bd-row.total .value { color: black; }
+      .note { border-color: #ccc; color: #555; background: #f9f9f9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Freelance Quote Calculator</h1>
+    <p class="subtitle">Line items · Expenses · Contingency · Printable</p>
+
+    <h2>Labour / Tasks</h2>
+    <div class="line-header">
+      <span>Task Name</span>
+      <span>Hours</span>
+      <span>Rate ($/hr)</span>
+      <span>Subtotal</span>
+      <span></span>
+    </div>
+    <div id="lineItems"></div>
+    <button class="add" onclick="addLine()">+ Add Line Item</button>
+
+    <h2>Optional Expenses & Contingency</h2>
+    <div class="extras">
+      <div class="form-group">
+        <label for="expenses">Additional Expenses ($)</label>
+        <input type="number" id="expenses" placeholder="0.00" min="0" step="any" oninput="recalc()">
+      </div>
+      <div class="form-group">
+        <label for="contingency">Contingency on Labour (%)</label>
+        <input type="number" id="contingency" placeholder="e.g. 10" min="0" step="any" oninput="recalc()">
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="bd-row">
+        <span class="label">Labour Subtotal</span>
+        <span class="value" id="labour">$0.00</span>
+      </div>
+      <div class="bd-row">
+        <span class="label">Contingency</span>
+        <span class="value" id="contingencyAmt">$0.00</span>
+      </div>
+      <div class="bd-row">
+        <span class="label">Expenses</span>
+        <span class="value" id="expensesAmt">$0.00</span>
+      </div>
+      <div class="bd-row total">
+        <span class="label">Final Quote</span>
+        <span class="value" id="final">$0.00</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button onclick="recalc()">Update Quote</button>
+      <button class="print" onclick="window.print()">Print Quote</button>
+    </div>
+
+    <div class="note">
+      Contingency is applied only to labour costs. Expenses are added at face value. This is a transparent breakdown for client presentation.
+    </div>
+  </div>
+
+  <script>
+    let lineId = 0;
+
+    function formatMoney(n) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2
+      }).format(n || 0);
+    }
+
+    function addLine(task = '', hours = '', rate = '') {
+      const id = lineId++;
+      const div = document.createElement('div');
+      div.className = 'line-row';
+      div.dataset.id = id;
+      div.innerHTML = `
+        <input type="text" class="task" placeholder="Task name" value="${task}" oninput="recalc()">
+        <input type="number" class="hours" placeholder="0" min="0" step="any" value="${hours}" oninput="recalc()">
+        <input type="number" class="rate" placeholder="0.00" min="0" step="any" value="${rate}" oninput="recalc()">
+        <div class="line-total" data-subtotal>—</div>
+        <button class="icon" onclick="this.parentElement.remove(); recalc()" title="Remove">×</button>
+      `;
+      document.getElementById('lineItems').appendChild(div);
+      recalc();
+    }
+
+    function recalc() {
+      let labour = 0;
+
+      document.querySelectorAll('.line-row').forEach(row => {
+        const hours = parseFloat(row.querySelector('.hours').value) || 0;
+        const rate = parseFloat(row.querySelector('.rate').value) || 0;
+        const sub = hours * rate;
+        labour += sub;
+        row.querySelector('[data-subtotal]').textContent = formatMoney(sub);
+      });
+
+      const contingencyPct = parseFloat(document.getElementById('contingency').value) || 0;
+      const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+      const contingencyAmt = labour * (contingencyPct / 100);
+      const final = labour + contingencyAmt + expenses;
+
+      document.getElementById('labour').textContent = formatMoney(labour);
+      document.getElementById('contingencyAmt').textContent = formatMoney(contingencyAmt);
+      document.getElementById('expensesAmt').textContent = formatMoney(expenses);
+      document.getElementById('final').textContent = formatMoney(final);
+    }
+
+    // Start with two sample lines
+    addLine('Design & Wireframes', '8', '75');
+    addLine('Development', '20', '95');
+  </script>
+</body>
+</html>

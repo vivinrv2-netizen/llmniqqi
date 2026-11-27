@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24. Reading Time Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #22c55e; --primary-hover: #16a34a;
+      --success: #22c55e; --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 560px; margin: 0 auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 24px; }
+    textarea {
+      width: 100%; height: 180px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; color: var(--text); font-size: 0.95rem;
+      outline: none; resize: vertical; font-family: inherit;
+    }
+    textarea:focus { border-color: var(--primary); }
+    .form-group { margin: 16px 0; }
+    label {
+      display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 1rem; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .presets {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .presets button {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer;
+    }
+    .presets button:hover, .presets button.active {
+      border-color: var(--primary); color: var(--primary);
+    }
+    .results {
+      margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+    }
+    .result-item {
+      display: flex; justify-content: space-between; margin-bottom: 12px;
+    }
+    .result-item .label { color: var(--muted); }
+    .result-item .value { font-weight: 700; font-size: 1.2rem; }
+    .result-item.highlight .value { color: var(--success); font-size: 1.4rem; }
+    .note {
+      margin-top: 16px; padding: 12px; background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.3); border-radius: 10px;
+      font-size: 0.8rem; color: var(--warning); line-height: 1.45;
+    }
+    .error { color: #f87171; font-size: 0.85rem; margin-top: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Reading Time Calculator</h1>
+    <p class="subtitle">Paste text · Words per minute</p>
+
+    <textarea id="text" placeholder="Paste your text here..." oninput="calculate()"></textarea>
+
+    <div class="form-group">
+      <label for="speed">Reading Speed (words per minute)</label>
+      <input type="number" id="speed" value="200" min="1" oninput="calculate()">
+      <div class="presets">
+        <button onclick="setSpeed(150, this)">Slow (150)</button>
+        <button onclick="setSpeed(200, this)" class="active">Average (200)</button>
+        <button onclick="setSpeed(250, this)">Fast (250)</button>
+        <button onclick="setSpeed(300, this)">Very Fast (300)</button>
+      </div>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="results">
+      <div class="result-item">
+        <span class="label">Word Count</span>
+        <span class="value" id="words">0</span>
+      </div>
+      <div class="result-item highlight">
+        <span class="label">Estimated Reading Time</span>
+        <span class="value" id="time">0 min 0 sec</span>
+      </div>
+      <div class="note">
+        Word count is calculated by splitting on whitespace and filtering empty tokens. This is a common approximate method.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setSpeed(wpm, btn) {
+      document.getElementById('speed').value = wpm;
+      document.querySelectorAll('.presets button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      calculate();
+    }
+    function calculate() {
+      const text = document.getElementById('text').value;
+      const speed = parseFloat(document.getElementById('speed').value);
+      const errorEl = document.getElementById('error');
+      errorEl.style.display = 'none';
+
+      if (isNaN(speed) || speed <= 0) {
+        errorEl.textContent = 'Reading speed must be greater than zero.';
+        errorEl.style.display = 'block';
+        document.getElementById('words').textContent = '0';
+        document.getElementById('time').textContent = '—';
+        return;
+      }
+
+      const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).filter(w => w.length > 0).length;
+      document.getElementById('words').textContent = words.toLocaleString();
+
+      if (words === 0) {
+        document.getElementById('time').textContent = '0 min 0 sec';
+        return;
+      }
+
+      const totalSeconds = Math.ceil((words / speed) * 60);
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      document.getElementById('time').textContent = `${mins} min ${secs} sec`;
+    }
+    calculate();
+  </script>
+</body>
+</html>

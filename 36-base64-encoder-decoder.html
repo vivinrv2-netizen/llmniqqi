@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>36. Base64 Encoder & Decoder</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #3b82f6; --primary-hover: #2563eb;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 600px; margin: 0 auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 20px; }
+    label {
+      display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    textarea {
+      width: 100%; height: 120px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; color: var(--text); font-size: 0.9rem;
+      outline: none; resize: vertical; font-family: ui-monospace, monospace; margin-bottom: 12px;
+    }
+    textarea:focus { border-color: var(--primary); }
+    .buttons { display: flex; gap: 8px; margin-bottom: 16px; }
+    button {
+      background: var(--primary); color: white; border: none; border-radius: 8px;
+      padding: 10px 16px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+    }
+    .error {
+      color: #f87171; font-size: 0.85rem; margin-bottom: 12px; display: none;
+    }
+    .note {
+      margin-top: 12px; padding: 12px; background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.3); border-radius: 10px;
+      font-size: 0.8rem; color: #93c5fd; line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Base64 Encoder & Decoder</h1>
+    <p class="subtitle">UTF-8 · Unicode & emoji support</p>
+
+    <label>Input</label>
+    <textarea id="input" placeholder="Enter text or Base64..."></textarea>
+
+    <div class="buttons">
+      <button onclick="encode()">Encode to Base64</button>
+      <button onclick="decode()">Decode from Base64</button>
+      <button class="secondary" onclick="copyOut()">Copy Output</button>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <label>Output</label>
+    <textarea id="output" readonly></textarea>
+
+    <div class="note">
+      Base64 is an encoding scheme, not encryption. Anyone can decode it. Supports full Unicode and emoji.
+    </div>
+  </div>
+
+  <script>
+    function encode() {
+      document.getElementById('error').style.display = 'none';
+      try {
+        const text = document.getElementById('input').value;
+        // UTF-8 safe
+        const encoded = btoa(unescape(encodeURIComponent(text)));
+        document.getElementById('output').value = encoded;
+      } catch (e) {
+        document.getElementById('error').textContent = 'Encode error: ' + e.message;
+        document.getElementById('error').style.display = 'block';
+      }
+    }
+    function decode() {
+      document.getElementById('error').style.display = 'none';
+      try {
+        const b64 = document.getElementById('input').value.trim();
+        const decoded = decodeURIComponent(escape(atob(b64)));
+        document.getElementById('output').value = decoded;
+      } catch (e) {
+        document.getElementById('error').textContent = 'Invalid Base64 or invalid UTF-8 after decoding.';
+        document.getElementById('error').style.display = 'block';
+        document.getElementById('output').value = '';
+      }
+    }
+    function copyOut() {
+      document.getElementById('output').select();
+      document.execCommand('copy');
+    }
+  </script>
+</body>
+</html>

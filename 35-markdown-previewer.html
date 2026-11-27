@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>35. Markdown Previewer</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #a855f7; --primary-hover: #9333ea;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 1000px; margin: 0 auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 20px; }
+    .panes {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    textarea {
+      width: 100%; height: 400px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; color: var(--text); font-size: 0.9rem;
+      outline: none; resize: vertical; font-family: ui-monospace, monospace;
+    }
+    textarea:focus { border-color: var(--primary); }
+    .preview {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; height: 400px; overflow: auto; line-height: 1.6;
+    }
+    .preview h1, .preview h2, .preview h3 { margin: 12px 0 8px; }
+    .preview p { margin-bottom: 10px; }
+    .preview ul, .preview ol { margin: 8px 0 8px 20px; }
+    .preview code {
+      background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.85em;
+    }
+    .preview pre {
+      background: #1e293b; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 10px 0;
+    }
+    .preview blockquote {
+      border-left: 3px solid var(--primary); padding-left: 12px; color: var(--muted); margin: 10px 0;
+    }
+    .preview a { color: #67e8f9; }
+    .buttons { margin-bottom: 12px; }
+    button {
+      background: var(--primary); color: white; border: none; border-radius: 8px;
+      padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-right: 8px;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Markdown Previewer</h1>
+    <p class="subtitle">Live preview · Safe rendering</p>
+
+    <div class="buttons">
+      <button onclick="loadExample()">Load Example</button>
+      <button class="secondary" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div class="panes">
+      <div>
+        <label style="font-size:0.8rem;color:var(--muted);">Markdown</label>
+        <textarea id="md" oninput="render()"></textarea>
+      </div>
+      <div>
+        <label style="font-size:0.8rem;color:var(--muted);">Preview</label>
+        <div class="preview" id="preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Minimal safe Markdown renderer (no raw HTML)
+    function render() {
+      let text = document.getElementById('md').value;
+      // Escape HTML
+      text = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+      // Code blocks
+      text = text.replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`);
+      // Inline code
+      text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Headers
+      text = text.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+      text = text.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+      text = text.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+      // Bold & italic
+      text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      // Links (only http/https)
+      text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      // Blockquotes
+      text = text.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+      // Unordered lists
+      text = text.replace(/^\- (.*)$/gm, '<li>$1</li>');
+      text = text.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+      // Paragraphs
+      text = text.split(/\n\n+/).map(p => {
+        if (p.startsWith('<h') || p.startsWith('<ul') || p.startsWith('<pre') || p.startsWith('<blockquote')) return p;
+        return `<p>${p.replace(/\n/g, '<br>')}</p>`;
+      }).join('');
+
+      document.getElementById('preview').innerHTML = text;
+    }
+
+    function loadExample() {
+      document.getElementById('md').value = `# Hello Markdown
+
+This is a **bold** and *italic* example.
+
+## Features
+- Headings
+- Lists
+- \`inline code\`
+- [Safe links](https://example.com)
+
+> Blockquote example
+
+\`\`\`
+code block
+\`\`\``;
+      render();
+    }
+    function clearAll() {
+      document.getElementById('md').value = '';
+      render();
+    }
+  </script>
+</body>
+</html>

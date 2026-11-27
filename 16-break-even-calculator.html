@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>16. Break-Even Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #ec4899;
+      --primary-hover: #db2777;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    button {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    .results {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .results.show { display: block; }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .result-item .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .result-item .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .result-item.highlight .value {
+      color: var(--success);
+      font-size: 1.5rem;
+    }
+    .impossible {
+      margin-top: 16px;
+      padding: 14px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      color: #f87171;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--warning);
+      line-height: 1.45;
+    }
+    .error {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Break-Even Calculator</h1>
+    <p class="subtitle">Fixed costs · Variable cost · Selling price</p>
+
+    <div class="form-group">
+      <label for="fixed">Fixed Costs ($)</label>
+      <input type="number" id="fixed" placeholder="e.g. 5000" min="0" step="any">
+    </div>
+
+    <div class="form-group">
+      <label for="variable">Variable Cost per Unit ($)</label>
+      <input type="number" id="variable" placeholder="e.g. 12.50" min="0" step="any">
+    </div>
+
+    <div class="form-group">
+      <label for="price">Selling Price per Unit ($)</label>
+      <input type="number" id="price" placeholder="e.g. 25.00" min="0" step="any">
+    </div>
+
+    <button onclick="calculate()">Calculate</button>
+    <div class="error" id="error"></div>
+
+    <div class="results" id="results">
+      <div class="result-item">
+        <span class="label">Contribution per Unit</span>
+        <span class="value" id="contribution">—</span>
+      </div>
+      <div class="result-item highlight">
+        <span class="label">Break-Even Units (rounded up)</span>
+        <span class="value" id="units">—</span>
+      </div>
+      <div class="result-item">
+        <span class="label">Revenue at Break-Even</span>
+        <span class="value" id="revenue">—</span>
+      </div>
+
+      <div class="impossible" id="impossible">
+        Break-even is impossible because the selling price does not exceed the variable cost per unit. You would lose money on every unit sold.
+      </div>
+
+      <div class="note">
+        Contribution margin = Selling Price − Variable Cost. Break-even units are rounded up to the next whole unit.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(n) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(n);
+    }
+
+    function formatNumber(n) {
+      return new Intl.NumberFormat('en-US').format(n);
+    }
+
+    function calculate() {
+      const fixed = parseFloat(document.getElementById('fixed').value);
+      const variable = parseFloat(document.getElementById('variable').value);
+      const price = parseFloat(document.getElementById('price').value);
+      const errorEl = document.getElementById('error');
+      const resultsEl = document.getElementById('results');
+      const impossibleEl = document.getElementById('impossible');
+
+      errorEl.style.display = 'none';
+      resultsEl.classList.remove('show');
+      impossibleEl.style.display = 'none';
+
+      if (isNaN(fixed) || fixed < 0) {
+        errorEl.textContent = 'Please enter valid fixed costs (≥ 0).';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (isNaN(variable) || variable < 0) {
+        errorEl.textContent = 'Please enter a valid variable cost (≥ 0).';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        errorEl.textContent = 'Please enter a valid selling price (≥ 0).';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const contribution = price - variable;
+
+      document.getElementById('contribution').textContent = formatMoney(contribution);
+
+      if (contribution <= 0) {
+        document.getElementById('units').textContent = '—';
+        document.getElementById('revenue').textContent = '—';
+        impossibleEl.style.display = 'block';
+        resultsEl.classList.add('show');
+        return;
+      }
+
+      // Round up to next whole unit
+      const units = Math.ceil(fixed / contribution);
+      const revenue = units * price;
+
+      document.getElementById('units').textContent = formatNumber(units);
+      document.getElementById('revenue').textContent = formatMoney(revenue);
+      resultsEl.classList.add('show');
+    }
+
+    document.querySelectorAll('input').forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') calculate();
+      });
+    });
+  </script>
+</body>
+</html>

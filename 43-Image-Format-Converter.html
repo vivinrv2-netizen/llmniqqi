@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>43. Image Format Converter</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    select, input[type="color"] {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    input[type="color"] { height: 44px; padding: 4px; cursor: pointer; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .preview-box {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 6px;
+      background: repeating-conic-gradient(#333 0% 25%, #222 0% 50%) 50% / 16px 16px;
+    }
+    .info { font-size: 0.9rem; color: var(--muted); margin-top: 12px; }
+    .note {
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+    .note strong { color: var(--text); }
+    .error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .download-btn { background: var(--success); }
+    .download-btn:hover:not(:disabled) { background: #16a34a; }
+    .hidden { display: none; }
+    .bg-option.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>43. Image Format Converter</h1>
+    <p class="subtitle">Convert static images between PNG, JPEG, and WebP in the browser.</p>
+
+    <div class="card">
+      <label for="fileInput">Upload an image</label>
+      <input type="file" id="fileInput" accept="image/*">
+
+      <div class="row">
+        <div>
+          <label for="format">Output format</label>
+          <select id="format">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div class="bg-option" id="bgOption">
+          <label for="bgColor">Background color (for transparent → JPEG)</label>
+          <input type="color" id="bgColor" value="#ffffff">
+        </div>
+      </div>
+
+      <div id="unsupportedMsg" class="error hidden"></div>
+
+      <button id="convertBtn" disabled>Convert</button>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <div class="preview-box">
+        <img id="preview" alt="Converted preview">
+        <p class="info" id="fileInfo"></p>
+      </div>
+      <button class="download-btn" id="downloadBtn">Download</button>
+
+      <div class="note">
+        <strong>Limitations:</strong> Animation (e.g. animated GIF/WebP) and metadata (EXIF, etc.) are not preserved. Only the first frame of animated images is converted. Output format support depends on the browser — if a format is unavailable, you will see a clear message.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const formatSelect = document.getElementById('format');
+    const bgOption = document.getElementById('bgOption');
+    const bgColor = document.getElementById('bgColor');
+    const convertBtn = document.getElementById('convertBtn');
+    const resultCard = document.getElementById('resultCard');
+    const preview = document.getElementById('preview');
+    const fileInfo = document.getElementById('fileInfo');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const unsupportedMsg = document.getElementById('unsupportedMsg');
+
+    let originalFile = null;
+    let resultBlob = null;
+    let resultUrl = null;
+
+    function checkFormatSupport(mime) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      try {
+        return canvas.toDataURL(mime).startsWith('data:' + mime);
+      } catch {
+        return false;
+      }
+    }
+
+    function updateBgVisibility() {
+      bgOption.classList.toggle('hidden', formatSelect.value !== 'image/jpeg');
+    }
+
+    formatSelect.addEventListener('change', () => {
+      updateBgVisibility();
+      unsupportedMsg.classList.add('hidden');
+      const mime = formatSelect.value;
+      if (!checkFormatSupport(mime)) {
+        unsupportedMsg.textContent = 'This browser does not support exporting as ' + mime.split('/')[1].toUpperCase() + '. Choose another format.';
+        unsupportedMsg.classList.remove('hidden');
+        convertBtn.disabled = true;
+      } else if (originalFile) {
+        convertBtn.disabled = false;
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) {
+        convertBtn.disabled = true;
+        return;
+      }
+      originalFile = file;
+      resultCard.classList.add('hidden');
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+      resultBlob = null;
+      resultUrl = null;
+
+      const mime = formatSelect.value;
+      if (checkFormatSupport(mime)) {
+        unsupportedMsg.classList.add('hidden');
+        convertBtn.disabled = false;
+      } else {
+        unsupportedMsg.textContent = 'This browser does not support exporting as ' + mime.split('/')[1].toUpperCase() + '.';
+        unsupportedMsg.classList.remove('hidden');
+        convertBtn.disabled = true;
+      }
+    });
+
+    updateBgVisibility();
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    convertBtn.addEventListener('click', () => {
+      if (!originalFile) return;
+      const mime = formatSelect.value;
+      if (!checkFormatSupport(mime)) {
+        unsupportedMsg.textContent = 'Unsupported output format in this browser.';
+        unsupportedMsg.classList.remove('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+
+          if (mime === 'image/jpeg') {
+            ctx.fillStyle = bgColor.value;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          ctx.drawImage(img, 0, 0);
+
+          const quality = mime === 'image/png' ? undefined : 0.92;
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              alert('Conversion failed.');
+              return;
+            }
+            if (resultUrl) URL.revokeObjectURL(resultUrl);
+            resultBlob = blob;
+            resultUrl = URL.createObjectURL(blob);
+            preview.src = resultUrl;
+
+            const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+            fileInfo.textContent = 'Output: ' + ext.toUpperCase() + ' · ' + formatBytes(blob.size) +
+              ' · ' + canvas.width + '×' + canvas.height + ' px';
+
+            resultCard.classList.remove('hidden');
+          }, mime, quality);
+        };
+        img.onerror = () => alert('Could not load the image. Animated or unsupported types may only convert the first frame.');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(originalFile);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!resultBlob) return;
+      const mime = formatSelect.value;
+      const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+      const a = document.createElement('a');
+      a.href = resultUrl;
+      a.download = 'converted.' + ext;
+      a.click();
+    });
+  </script>
+</body>
+</html>

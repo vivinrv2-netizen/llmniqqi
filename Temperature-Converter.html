@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. Temperature Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0c1410;
+  --surface: #14201a;
+  --surface-2: #1a2b22;
+  --border: #243830;
+  --text: #e6f0ea;
+  --text-2: #9bb5a6;
+  --accent: #3ecf8e;
+  --accent-dim: rgba(62, 207, 142, 0.15);
+  --danger: #f07178;
+  --danger-dim: rgba(240, 113, 120, 0.15);
+  --radius: 12px;
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  margin-bottom: 24px;
+  line-height: 1.45;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+input[type="number"] {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"]:focus {
+  border-color: var(--accent);
+}
+
+select {
+  width: 110px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239bb5a6' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+select:focus {
+  border-color: var(--accent);
+}
+
+.results {
+  margin-top: 8px;
+}
+
+.result-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  transition: border-color 0.15s ease;
+}
+
+.result-card.active {
+  border-color: var(--accent);
+}
+
+.result-label {
+  font-size: 0.78rem;
+  color: var(--text-2);
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.result-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.error-box {
+  margin-top: 16px;
+  background: var(--danger-dim);
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #f5a0a5;
+  font-size: 0.9rem;
+  display: none;
+}
+
+.error-box.show { display: block; }
+
+.formulas {
+  margin-top: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.formulas strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.formulas code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.4;
+}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow">Task 6</p>
+    <h1>Temperature Converter</h1>
+    <p class="desc">Celsius, Fahrenheit & Kelvin. Values update as you type. Formulas shown. Rejects below absolute zero.</p>
+
+    <div class="field">
+      <label for="temp-input">Enter temperature</label>
+      <div class="input-row">
+        <input type="number" id="temp-input" step="any" placeholder="e.g. 25" />
+        <select id="from-scale">
+          <option value="C">°C</option>
+          <option value="F">°F</option>
+          <option value="K">K</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="result-card" id="card-C">
+        <div class="result-label">Celsius</div>
+        <div class="result-value" id="out-C">—</div>
+      </div>
+      <div class="result-card" id="card-F">
+        <div class="result-label">Fahrenheit</div>
+        <div class="result-value" id="out-F">—</div>
+      </div>
+      <div class="result-card" id="card-K">
+        <div class="result-label">Kelvin</div>
+        <div class="result-value" id="out-K">—</div>
+      </div>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <div class="formulas">
+      <strong>Formulas used</strong><br>
+      °C → °F: <code>F = C × 9/5 + 32</code><br>
+      °C → K:  <code>K = C + 273.15</code><br>
+      °F → °C: <code>C = (F − 32) × 5/9</code><br>
+      K  → °C: <code>C = K − 273.15</code>
+    </div>
+
+    <p class="hint">Absolute zero = −273.15 °C / −459.67 °F / 0 K</p>
+  </div>
+
+  <script>
+    const ABS_ZERO_C = -273.15;
+    const ABS_ZERO_F = -459.67;
+    const ABS_ZERO_K = 0;
+
+    function format(n) {
+      if (!Number.isFinite(n)) return "—";
+      // Round to 4 decimal places max, strip trailing zeros
+      return parseFloat(n.toFixed(4));
+    }
+
+    function convert() {
+      const inputEl = document.getElementById("temp-input");
+      const scale   = document.getElementById("from-scale").value;
+      const valStr  = inputEl.value.trim();
+      const errorBox = document.getElementById("error-box");
+
+      // Clear
+      errorBox.classList.remove("show");
+      errorBox.textContent = "";
+      document.getElementById("out-C").textContent = "—";
+      document.getElementById("out-F").textContent = "—";
+      document.getElementById("out-K").textContent = "—";
+      document.querySelectorAll(".result-card").forEach(c => c.classList.remove("active"));
+
+      if (valStr === "") return;
+
+      const value = Number(valStr);
+      if (isNaN(value)) {
+        errorBox.textContent = "Please enter a valid number.";
+        errorBox.classList.add("show");
+        return;
+      }
+
+      // Check absolute zero
+      let belowZero = false;
+      if (scale === "C" && value < ABS_ZERO_C) belowZero = true;
+      if (scale === "F" && value < ABS_ZERO_F) belowZero = true;
+      if (scale === "K" && value < ABS_ZERO_K) belowZero = true;
+
+      if (belowZero) {
+        errorBox.textContent = "Temperature cannot be below absolute zero (−273.15 °C / −459.67 °F / 0 K).";
+        errorBox.classList.add("show");
+        return;
+      }
+
+      // Convert everything via Celsius
+      let celsius;
+      if (scale === "C") {
+        celsius = value;
+      } else if (scale === "F") {
+        celsius = (value - 32) * 5 / 9;
+      } else {
+        celsius = value - 273.15;
+      }
+
+      const fahrenheit = celsius * 9 / 5 + 32;
+      const kelvin     = celsius + 273.15;
+
+      document.getElementById("out-C").textContent = format(celsius) + " °C";
+      document.getElementById("out-F").textContent = format(fahrenheit) + " °F";
+      document.getElementById("out-K").textContent = format(kelvin) + " K";
+
+      // Highlight the source scale
+      document.getElementById("card-" + scale).classList.add("active");
+    }
+
+    // Live update
+    document.getElementById("temp-input").addEventListener("input", convert);
+    document.getElementById("from-scale").addEventListener("change", convert);
+  </script>
+</body>
+</html>

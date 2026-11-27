@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>39. Color Contrast Checker</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #f59e0b; --success: #22c55e; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 480px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .preview {
+      padding: 24px; border-radius: 12px; text-align: center; margin: 20px 0;
+      font-size: 1.25rem; border: 1px solid var(--border);
+    }
+    .preview.large { font-size: 1.5rem; font-weight: 700; }
+    .results { margin-top: 16px; }
+    .result-row {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .pass { color: var(--success); font-weight: 600; }
+    .fail { color: var(--danger); font-weight: 600; }
+    .ratio { font-size: 1.5rem; font-weight: 700; text-align: center; margin: 12px 0; }
+    .note {
+      margin-top: 16px; padding: 12px; background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.3); border-radius: 10px;
+      font-size: 0.8rem; color: #fcd34d; line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Color Contrast Checker</h1>
+    <p class="subtitle">WCAG 2.x relative luminance</p>
+
+    <div class="form-group">
+      <label>Foreground Color</label>
+      <input type="text" id="fg" value="#ffffff" oninput="check()">
+    </div>
+    <div class="form-group">
+      <label>Background Color</label>
+      <input type="text" id="bg" value="#0f172a" oninput="check()">
+    </div>
+
+    <div class="preview" id="previewNormal">Normal text sample</div>
+    <div class="preview large" id="previewLarge">Large text sample</div>
+
+    <div class="ratio" id="ratio">—</div>
+
+    <div class="results">
+      <div class="result-row"><span>AA Normal (4.5:1)</span><span id="aaN">—</span></div>
+      <div class="result-row"><span>AA Large (3:1)</span><span id="aaL">—</span></div>
+      <div class="result-row"><span>AAA Normal (7:1)</span><span id="aaaN">—</span></div>
+      <div class="result-row"><span>AAA Large (4.5:1)</span><span id="aaaL">—</span></div>
+    </div>
+
+    <div class="note">
+      Contrast is only one part of accessibility. Also consider font size, weight, and other factors.
+    </div>
+  </div>
+
+  <script>
+    function parseColor(str) {
+      str = str.trim().replace('#', '');
+      if (str.length === 3) str = str[0]+str[0]+str[1]+str[1]+str[2]+str[2];
+      if (str.length !== 6) return null;
+      const n = parseInt(str, 16);
+      if (isNaN(n)) return null;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function relLuminance([r, g, b]) {
+      const srgb = [r, g, b].map(c => {
+        c /= 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+    }
+
+    function check() {
+      const fg = parseColor(document.getElementById('fg').value);
+      const bg = parseColor(document.getElementById('bg').value);
+      if (!fg || !bg) return;
+
+      const L1 = relLuminance(fg);
+      const L2 = relLuminance(bg);
+      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+
+      document.getElementById('ratio').textContent = ratio.toFixed(2) + ' : 1';
+
+      const previewN = document.getElementById('previewNormal');
+      const previewL = document.getElementById('previewLarge');
+      previewN.style.color = document.getElementById('fg').value;
+      previewN.style.background = document.getElementById('bg').value;
+      previewL.style.color = document.getElementById('fg').value;
+      previewL.style.background = document.getElementById('bg').value;
+
+      function setPass(id, pass) {
+        const el = document.getElementById(id);
+        el.textContent = pass ? 'Pass' : 'Fail';
+        el.className = pass ? 'pass' : 'fail';
+      }
+      setPass('aaN', ratio >= 4.5);
+      setPass('aaL', ratio >= 3);
+      setPass('aaaN', ratio >= 7);
+      setPass('aaaL', ratio >= 4.5);
+    }
+    check();
+  </script>
+</body>
+</html>

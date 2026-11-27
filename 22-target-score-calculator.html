@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>22. Target Score Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #06b6d4; --primary-hover: #0891b2;
+      --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .container {
+      width: 100%; max-width: 480px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 24px; }
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block; font-size: 0.8rem; font-weight: 500; color: var(--muted);
+      margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 1rem; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    button {
+      width: 100%; background: var(--primary); color: white; border: none;
+      border-radius: 10px; padding: 14px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    .results {
+      margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); display: none;
+    }
+    .results.show { display: block; }
+    .result-item {
+      display: flex; justify-content: space-between; margin-bottom: 14px;
+    }
+    .result-item .label { color: var(--muted); }
+    .result-item .value { font-size: 1.25rem; font-weight: 700; }
+    .result-item.highlight .value { color: var(--success); font-size: 1.5rem; }
+    .message {
+      margin-top: 16px; padding: 14px; border-radius: 10px; font-size: 0.9rem; line-height: 1.45; display: none;
+    }
+    .message.success { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+    .message.warning { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: var(--warning); }
+    .message.danger { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+    .error { color: #f87171; font-size: 0.85rem; margin-top: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Target Score Calculator</h1>
+    <p class="subtitle">Required final exam score</p>
+
+    <div class="form-group">
+      <label for="current">Current Average (completed coursework) %</label>
+      <input type="number" id="current" placeholder="e.g. 78" min="0" max="100" step="any">
+    </div>
+    <div class="form-group">
+      <label for="examWeight">Final Exam Weight %</label>
+      <input type="number" id="examWeight" placeholder="e.g. 40" min="0" max="100" step="any">
+    </div>
+    <div class="form-group">
+      <label for="desired">Desired Overall Grade %</label>
+      <input type="number" id="desired" placeholder="e.g. 80" min="0" max="100" step="any">
+    </div>
+
+    <button onclick="calculate()">Calculate</button>
+    <div class="error" id="error"></div>
+
+    <div class="results" id="results">
+      <div class="result-item highlight">
+        <span class="label">Required Exam Score</span>
+        <span class="value" id="required">—</span>
+      </div>
+      <div class="message" id="message"></div>
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const current = parseFloat(document.getElementById('current').value);
+      const examWeight = parseFloat(document.getElementById('examWeight').value);
+      const desired = parseFloat(document.getElementById('desired').value);
+      const errorEl = document.getElementById('error');
+      const resultsEl = document.getElementById('results');
+      const msgEl = document.getElementById('message');
+
+      errorEl.style.display = 'none';
+      resultsEl.classList.remove('show');
+      msgEl.style.display = 'none';
+      msgEl.className = 'message';
+
+      if (isNaN(current) || current < 0 || current > 100) {
+        errorEl.textContent = 'Enter a valid current average (0–100).';
+        errorEl.style.display = 'block'; return;
+      }
+      if (isNaN(examWeight) || examWeight < 0 || examWeight > 100) {
+        errorEl.textContent = 'Exam weight must be between 0 and 100.';
+        errorEl.style.display = 'block'; return;
+      }
+      if (isNaN(desired) || desired < 0 || desired > 100) {
+        errorEl.textContent = 'Enter a valid desired grade (0–100).';
+        errorEl.style.display = 'block'; return;
+      }
+
+      const courseworkWeight = 100 - examWeight;
+
+      // Special cases
+      if (examWeight === 0) {
+        document.getElementById('required').textContent = 'N/A';
+        if (current >= desired) {
+          msgEl.textContent = 'Exam has 0% weight. Your current average already meets or exceeds the desired grade.';
+          msgEl.classList.add('success');
+        } else {
+          msgEl.textContent = 'Exam has 0% weight. Your current average is below the desired grade and cannot be changed by the exam.';
+          msgEl.classList.add('danger');
+        }
+        msgEl.style.display = 'block';
+        resultsEl.classList.add('show');
+        return;
+      }
+
+      if (examWeight === 100) {
+        document.getElementById('required').textContent = desired.toFixed(2) + '%';
+        msgEl.textContent = 'Exam is worth 100%. You simply need the desired grade on the exam.';
+        msgEl.classList.add('success');
+        msgEl.style.display = 'block';
+        resultsEl.classList.add('show');
+        return;
+      }
+
+      // required = (desired - current * courseworkWeight/100) / (examWeight/100)
+      const required = (desired - current * (courseworkWeight / 100)) / (examWeight / 100);
+
+      document.getElementById('required').textContent = required.toFixed(2) + '%';
+
+      if (required <= 0) {
+        msgEl.textContent = 'Target already secured! Even scoring 0% on the exam would still meet or exceed your desired grade.';
+        msgEl.classList.add('success');
+      } else if (required > 100) {
+        msgEl.textContent = 'Required score is over 100%. The target is not reachable with the current average and exam weight.';
+        msgEl.classList.add('danger');
+      } else {
+        msgEl.textContent = 'You need this score on the final exam to reach your desired overall grade.';
+        msgEl.classList.add('warning');
+      }
+      msgEl.style.display = 'block';
+      resultsEl.classList.add('show');
+    }
+    document.querySelectorAll('input').forEach(el => {
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+    });
+  </script>
+</body>
+</html>

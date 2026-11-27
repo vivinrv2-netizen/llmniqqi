@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>15. Budget Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+    h2 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 22px 0 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    input.name { flex: 1.4; }
+    input.amount { flex: 1; }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.icon {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 1rem;
+    }
+    button.icon:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    button.add {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+    }
+    button.add:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .summary {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .summary-item .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .summary-item .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .summary-item.highlight .value {
+      font-size: 1.5rem;
+    }
+    .summary-item.positive .value { color: var(--success); }
+    .summary-item.negative .value { color: var(--danger); }
+    .pct-bar {
+      margin-top: 8px;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .pct-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .pct-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Budget Calculator</h1>
+    <p class="subtitle">Monthly income & expenses · Live totals</p>
+
+    <!-- Income -->
+    <h2>
+      <span>Income Sources</span>
+    </h2>
+    <div id="incomeRows"></div>
+    <button class="add" onclick="addIncome()">+ Add Income Source</button>
+
+    <!-- Expenses -->
+    <h2>
+      <span>Expense Categories</span>
+    </h2>
+    <div id="expenseRows"></div>
+    <button class="add" onclick="addExpense()">+ Add Expense Category</button>
+
+    <!-- Summary -->
+    <div class="summary">
+      <div class="summary-item">
+        <span class="label">Total Income</span>
+        <span class="value" id="totalIncome">$0.00</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Total Expenses</span>
+        <span class="value" id="totalExpenses">$0.00</span>
+      </div>
+      <div class="summary-item highlight" id="remainingRow">
+        <span class="label">Remaining Money</span>
+        <span class="value" id="remaining">$0.00</span>
+      </div>
+      <div>
+        <div class="pct-bar">
+          <div class="pct-fill" id="pctFill"></div>
+        </div>
+        <div class="pct-label" id="pctLabel">Expenses: 0% of income</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let incomeId = 0;
+    let expenseId = 0;
+
+    function formatMoney(n) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2
+      }).format(n || 0);
+    }
+
+    function addIncome(name = '', amount = '') {
+      const id = incomeId++;
+      const div = document.createElement('div');
+      div.className = 'row';
+      div.dataset.id = id;
+      div.innerHTML = `
+        <input type="text" class="name" placeholder="Source name" value="${name}" oninput="recalc()">
+        <input type="number" class="amount" placeholder="0.00" min="0" step="any" value="${amount}" oninput="recalc()">
+        <button class="icon" onclick="this.parentElement.remove(); recalc()" title="Remove">×</button>
+      `;
+      document.getElementById('incomeRows').appendChild(div);
+      recalc();
+    }
+
+    function addExpense(name = '', amount = '') {
+      const id = expenseId++;
+      const div = document.createElement('div');
+      div.className = 'row';
+      div.dataset.id = id;
+      div.innerHTML = `
+        <input type="text" class="name" placeholder="Category name" value="${name}" oninput="recalc()">
+        <input type="number" class="amount" placeholder="0.00" min="0" step="any" value="${amount}" oninput="recalc()">
+        <button class="icon" onclick="this.parentElement.remove(); recalc()" title="Remove">×</button>
+      `;
+      document.getElementById('expenseRows').appendChild(div);
+      recalc();
+    }
+
+    function sumRows(containerId) {
+      let total = 0;
+      document.querySelectorAll(`#${containerId} .amount`).forEach(input => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val) && val > 0) total += val;
+      });
+      return total;
+    }
+
+    function recalc() {
+      const income = sumRows('incomeRows');
+      const expenses = sumRows('expenseRows');
+      const remaining = income - expenses;
+
+      document.getElementById('totalIncome').textContent = formatMoney(income);
+      document.getElementById('totalExpenses').textContent = formatMoney(expenses);
+      document.getElementById('remaining').textContent = formatMoney(remaining);
+
+      const row = document.getElementById('remainingRow');
+      row.classList.remove('positive', 'negative');
+      if (remaining > 0) row.classList.add('positive');
+      else if (remaining < 0) row.classList.add('negative');
+
+      // Percentage of income
+      let pct = 0;
+      if (income > 0) {
+        pct = (expenses / income) * 100;
+      } else if (expenses > 0) {
+        pct = 100; // show full bar if spending with zero income
+      }
+
+      const clamped = Math.min(pct, 100);
+      document.getElementById('pctFill').style.width = clamped + '%';
+
+      if (income === 0 && expenses === 0) {
+        document.getElementById('pctLabel').textContent = 'Expenses: 0% of income';
+      } else if (income === 0) {
+        document.getElementById('pctLabel').textContent = 'Expenses: — (no income)';
+      } else {
+        document.getElementById('pctLabel').textContent =
+          `Expenses: ${pct.toFixed(1)}% of income`;
+      }
+    }
+
+    // Start with one empty row each
+    addIncome('Salary', '');
+    addExpense('Rent / Mortgage', '');
+    addExpense('Groceries', '');
+  </script>
+</body>
+</html>

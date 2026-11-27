@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Unit Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0c1410;
+  --surface: #14201a;
+  --surface-2: #1a2b22;
+  --border: #243830;
+  --text: #e6f0ea;
+  --text-2: #9bb5a6;
+  --accent: #3ecf8e;
+  --accent-dim: rgba(62, 207, 142, 0.15);
+  --danger: #f07178;
+  --danger-dim: rgba(240, 113, 120, 0.15);
+  --radius: 12px;
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  margin-bottom: 22px;
+  line-height: 1.45;
+}
+
+/* Category tabs */
+.cats {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.cat-btn {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 0;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cat-btn:hover { border-color: #2f4a3c; color: var(--text); }
+
+.cat-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+input[type="number"],
+select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239bb5a6' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.swap-row {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 14px;
+}
+
+.swap-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font-size: 1.2rem;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.swap-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--accent);
+  color: #0a1a12;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  margin-top: 6px;
+}
+
+.btn:hover { background: #35b87c; }
+.btn:active { transform: scale(0.98); }
+
+.result-box {
+  margin-top: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+}
+
+.result-box.show { display: block; }
+
+.result-box.error {
+  border-color: var(--danger);
+  background: var(--danger-dim);
+}
+
+.result-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+
+.result-value.error-text {
+  color: var(--danger);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.factor {
+  font-size: 0.85rem;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.factor strong { color: var(--text); font-weight: 500; }
+
+.hint {
+  margin-top: 18px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.4;
+}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow">Task 5</p>
+    <h1>Unit Converter</h1>
+    <p class="desc">Convert length, weight, or volume. Only compatible units are allowed. Shows conversion factor + swap button.</p>
+
+    <div class="cats">
+      <button type="button" class="cat-btn active" data-cat="length">Length</button>
+      <button type="button" class="cat-btn" data-cat="weight">Weight</button>
+      <button type="button" class="cat-btn" data-cat="volume">Volume</button>
+    </div>
+
+    <div class="field">
+      <label for="from-value">Value</label>
+      <input type="number" id="from-value" step="any" placeholder="e.g. 10" />
+    </div>
+
+    <div class="field">
+      <label for="from-unit">From</label>
+      <select id="from-unit"></select>
+    </div>
+
+    <div class="swap-row">
+      <button type="button" class="swap-btn" id="swap-btn" title="Swap units">⇅</button>
+    </div>
+
+    <div class="field">
+      <label for="to-unit">To</label>
+      <select id="to-unit"></select>
+    </div>
+
+    <button class="btn" id="calc-btn">Convert</button>
+
+    <div class="result-box" id="result-box">
+      <div class="result-value" id="result-value"></div>
+      <div class="factor" id="factor"></div>
+    </div>
+
+    <p class="hint">Only units of the same type can be converted.</p>
+  </div>
+
+  <script>
+    // Base units (all converted to a common base)
+    // Length base = metre
+    // Weight base = gram
+    // Volume base = litre
+    const units = {
+      length: {
+        metre:      { name: "Metres (m)",      toBase: 1 },
+        kilometre:  { name: "Kilometres (km)", toBase: 1000 },
+        centimetre: { name: "Centimetres (cm)",toBase: 0.01 },
+        inch:       { name: "Inches (in)",     toBase: 0.0254 },
+        foot:       { name: "Feet (ft)",       toBase: 0.3048 },
+        mile:       { name: "Miles (mi)",      toBase: 1609.344 }
+      },
+      weight: {
+        gram:       { name: "Grams (g)",       toBase: 1 },
+        kilogram:   { name: "Kilograms (kg)",  toBase: 1000 },
+        pound:      { name: "Pounds (lb)",     toBase: 453.59237 }
+      },
+      volume: {
+        millilitre: { name: "Millilitres (ml)",toBase: 0.001 },
+        litre:      { name: "Litres (L)",      toBase: 1 }
+      }
+    };
+
+    let category = "length";
+
+    function populateSelects() {
+      const fromSel = document.getElementById("from-unit");
+      const toSel   = document.getElementById("to-unit");
+      const list    = units[category];
+
+      fromSel.innerHTML = "";
+      toSel.innerHTML   = "";
+
+      Object.keys(list).forEach((key, i) => {
+        const opt1 = document.createElement("option");
+        opt1.value = key;
+        opt1.textContent = list[key].name;
+        fromSel.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = key;
+        opt2.textContent = list[key].name;
+        toSel.appendChild(opt2);
+
+        // Default: first → second
+        if (i === 1) toSel.value = key;
+      });
+    }
+
+    // Category buttons
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        category = btn.dataset.cat;
+        populateSelects();
+        document.getElementById("result-box").classList.remove("show", "error");
+      });
+    });
+
+    // Swap units
+    document.getElementById("swap-btn").addEventListener("click", () => {
+      const fromSel = document.getElementById("from-unit");
+      const toSel   = document.getElementById("to-unit");
+      const temp = fromSel.value;
+      fromSel.value = toSel.value;
+      toSel.value = temp;
+      // Re-run conversion if value exists
+      if (document.getElementById("from-value").value.trim() !== "") {
+        convert();
+      }
+    });
+
+    function format(n) {
+      if (!Number.isFinite(n)) return n;
+      // Keep reasonable precision
+      if (Math.abs(n) >= 1e6 || (Math.abs(n) < 1e-4 && n !== 0)) {
+        return n.toExponential(6);
+      }
+      return Math.round(n * 1e10) / 1e10;
+    }
+
+    function convert() {
+      const valStr  = document.getElementById("from-value").value.trim();
+      const fromKey = document.getElementById("from-unit").value;
+      const toKey   = document.getElementById("to-unit").value;
+      const box     = document.getElementById("result-box");
+      const valEl   = document.getElementById("result-value");
+      const factorEl= document.getElementById("factor");
+
+      box.classList.remove("error", "show");
+      valEl.classList.remove("error-text");
+
+      if (valStr === "") {
+        box.classList.add("show", "error");
+        valEl.textContent = "Please enter a value.";
+        valEl.classList.add("error-text");
+        factorEl.textContent = "";
+        return;
+      }
+
+      const value = Number(valStr);
+      if (isNaN(value)) {
+        box.classList.add("show", "error");
+        valEl.textContent = "Invalid number.";
+        valEl.classList.add("error-text");
+        factorEl.textContent = "";
+        return;
+      }
+
+      const fromUnit = units[category][fromKey];
+      const toUnit   = units[category][toKey];
+
+      // Convert: value → base → target
+      const inBase = value * fromUnit.toBase;
+      const result = inBase / toUnit.toBase;
+
+      // Conversion factor (1 from = ? to)
+      const factor = fromUnit.toBase / toUnit.toBase;
+
+      box.classList.add("show");
+      valEl.textContent = format(result) + " " + toUnit.name.split(" (")[0].toLowerCase();
+      factorEl.innerHTML = `
+        <strong>Conversion factor:</strong><br>
+        1 ${fromUnit.name.split(" (")[0].toLowerCase()} = ${format(factor)} ${toUnit.name.split(" (")[0].toLowerCase()}
+      `;
+    }
+
+    document.getElementById("calc-btn").addEventListener("click", convert);
+
+    document.getElementById("from-value").addEventListener("keydown", e => {
+      if (e.key === "Enter") convert();
+    });
+
+    // Init
+    populateSelects();
+  </script>
+</body>
+</html>

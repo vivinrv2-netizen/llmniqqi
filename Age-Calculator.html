@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7. Age Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0c1410;
+  --surface: #14201a;
+  --surface-2: #1a2b22;
+  --border: #243830;
+  --text: #e6f0ea;
+  --text-2: #9bb5a6;
+  --accent: #3ecf8e;
+  --accent-dim: rgba(62, 207, 142, 0.15);
+  --danger: #f07178;
+  --danger-dim: rgba(240, 113, 120, 0.15);
+  --radius: 12px;
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  margin-bottom: 24px;
+  line-height: 1.45;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+input[type="date"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+  color-scheme: dark;
+}
+
+input[type="date"]:focus {
+  border-color: var(--accent);
+}
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--accent);
+  color: #0a1a12;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  margin-top: 4px;
+}
+
+.btn:hover { background: #35b87c; }
+.btn:active { transform: scale(0.98); }
+
+.result-box {
+  margin-top: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 16px;
+  display: none;
+}
+
+.result-box.show { display: block; }
+
+.result-box.error {
+  border-color: var(--danger);
+  background: var(--danger-dim);
+}
+
+.age-main {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+
+.age-detail {
+  font-size: 0.95rem;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.age-detail strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 14px 0;
+}
+
+.note {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.error-text {
+  color: #f5a0a5;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.hint {
+  margin-top: 18px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.4;
+}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow">Task 7</p>
+    <h1>Age Calculator</h1>
+    <p class="desc">Enter birth date and optional “as of” date. Shows completed years, months, days + total days elapsed.</p>
+
+    <div class="field">
+      <label for="birth">Birth date</label>
+      <input type="date" id="birth" />
+    </div>
+
+    <div class="field">
+      <label for="asof">Calculate as of <span style="opacity:0.7">(optional – defaults to today)</span></label>
+      <input type="date" id="asof" />
+    </div>
+
+    <button class="btn" id="calc-btn">Calculate Age</button>
+
+    <div class="result-box" id="result-box">
+      <div id="result-content"></div>
+    </div>
+
+    <p class="hint">Uses calendar-date arithmetic. Leap-day birthdays are treated as March 1 in non-leap years.</p>
+  </div>
+
+  <script>
+    // Set default "as of" to today
+    document.getElementById("asof").valueAsDate = new Date();
+
+    function daysInMonth(year, month) {
+      // month is 0-indexed
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function isLeapYear(year) {
+      return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    }
+
+    function calculateAge() {
+      const birthStr = document.getElementById("birth").value;
+      const asofStr  = document.getElementById("asof").value;
+      const box      = document.getElementById("result-box");
+      const content  = document.getElementById("result-content");
+
+      box.classList.remove("error", "show");
+
+      if (!birthStr) {
+        box.classList.add("show", "error");
+        content.innerHTML = '<div class="error-text">Please enter a birth date.</div>';
+        return;
+      }
+
+      // Parse as local calendar dates (no time component)
+      const birth = new Date(birthStr + "T00:00:00");
+      const asof  = asofStr ? new Date(asofStr + "T00:00:00") : new Date();
+      // Normalize asof to midnight local
+      asof.setHours(0, 0, 0, 0);
+
+      // Reject future birth date
+      if (birth > asof) {
+        box.classList.add("show", "error");
+        content.innerHTML = '<div class="error-text">Birth date cannot be after the calculation date.</div>';
+        return;
+      }
+
+      let y1 = birth.getFullYear();
+      let m1 = birth.getMonth(); // 0-11
+      let d1 = birth.getDate();
+
+      let y2 = asof.getFullYear();
+      let m2 = asof.getMonth();
+      let d2 = asof.getDate();
+
+      // Convention for leap-day birthdays (Feb 29):
+      // In non-leap years we treat the birthday as March 1.
+      // This is the common legal/administrative convention.
+      if (m1 === 1 && d1 === 29 && !isLeapYear(y2)) {
+        // Birthday falls on Feb 29 but target year is not leap → use March 1
+        m1 = 2; // March
+        d1 = 1;
+      }
+
+      let years = y2 - y1;
+      let months = m2 - m1;
+      let days = d2 - d1;
+
+      if (days < 0) {
+        // Borrow from previous month
+        months -= 1;
+        // Days in the previous month of the asof date
+        const prevMonth = m2 === 0 ? 11 : m2 - 1;
+        const prevYear  = m2 === 0 ? y2 - 1 : y2;
+        days += daysInMonth(prevYear, prevMonth);
+      }
+
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      // Total days elapsed (calendar days)
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const totalDays = Math.floor((asof - birth) / msPerDay);
+
+      // Display
+      box.classList.add("show");
+      content.innerHTML = `
+        <div class="age-main">${years} years, ${months} months, ${days} days</div>
+        <div class="age-detail"><strong>Total days elapsed:</strong> ${totalDays.toLocaleString()} days</div>
+        <div class="divider"></div>
+        <div class="note">
+          <strong>Leap-day convention:</strong><br>
+          People born on 29 February are treated as having their birthday on 1 March in non-leap years. This is the common calendar convention used for age calculations.
+        </div>
+      `;
+    }
+
+    document.getElementById("calc-btn").addEventListener("click", calculateAge);
+
+    // Also calculate on Enter
+    document.getElementById("birth").addEventListener("change", () => {
+      if (document.getElementById("birth").value) calculateAge();
+    });
+    document.getElementById("asof").addEventListener("change", () => {
+      if (document.getElementById("birth").value) calculateAge();
+    });
+  </script>
+</body>
+</html>

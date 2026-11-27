@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. Discount Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0c1410;
+  --surface: #14201a;
+  --surface-2: #1a2b22;
+  --border: #243830;
+  --text: #e6f0ea;
+  --text-2: #9bb5a6;
+  --accent: #3ecf8e;
+  --accent-dim: rgba(62, 207, 142, 0.15);
+  --danger: #f07178;
+  --danger-dim: rgba(240, 113, 120, 0.15);
+  --radius: 12px;
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  margin-bottom: 24px;
+  line-height: 1.45;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap span {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-2);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+input[type="number"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px 12px 28px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+  -moz-appearance: textfield;
+}
+
+input[type="number"].no-prefix {
+  padding-left: 14px;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"]:focus {
+  border-color: var(--accent);
+}
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--accent);
+  color: #0a1a12;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  margin-top: 4px;
+}
+
+.btn:hover { background: #35b87c; }
+.btn:active { transform: scale(0.98); }
+
+.result-box {
+  margin-top: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+}
+
+.result-box.show { display: block; }
+
+.result-box.error {
+  border-color: var(--danger);
+  background: var(--danger-dim);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.row:last-child { margin-bottom: 0; }
+
+.row-label {
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+
+.row-value {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.row-value.final {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.row-value.error-text {
+  color: var(--danger);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 12px 0;
+}
+
+.hint {
+  margin-top: 18px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.4;
+}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow">Task 3</p>
+    <h1>Discount Calculator</h1>
+    <p class="desc">Enter original price and discount %. Shows discount amount and final price. Currency rounded to 2 decimals.</p>
+
+    <div class="field">
+      <label for="price">Original price</label>
+      <div class="input-wrap">
+        <span>$</span>
+        <input type="number" id="price" step="0.01" min="0" placeholder="e.g. 99.99" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="discount">Discount percentage</label>
+      <div class="input-wrap">
+        <input type="number" id="discount" class="no-prefix" step="0.01" min="0" max="100" placeholder="e.g. 15" />
+      </div>
+    </div>
+
+    <button class="btn" id="calc-btn">Calculate</button>
+
+    <div class="result-box" id="result-box">
+      <div class="row">
+        <span class="row-label">Original price</span>
+        <span class="row-value" id="orig-display">—</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Discount amount</span>
+        <span class="row-value" id="disc-amount">—</span>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <span class="row-label">Final price</span>
+        <span class="row-value final" id="final-price">—</span>
+      </div>
+    </div>
+
+    <p class="hint">Discount must be 0–100%. Negative prices are rejected.<br>All currency values rounded to two decimal places.</p>
+  </div>
+
+  <script>
+    function money(n) {
+      return "$" + n.toFixed(2);
+    }
+
+    function calculate() {
+      const priceStr = document.getElementById("price").value.trim();
+      const discStr  = document.getElementById("discount").value.trim();
+      const box      = document.getElementById("result-box");
+
+      // Reset
+      box.classList.remove("error", "show");
+      document.getElementById("orig-display").classList.remove("error-text");
+      document.getElementById("disc-amount").classList.remove("error-text");
+      document.getElementById("final-price").classList.remove("error-text", "final");
+
+      if (priceStr === "" || discStr === "") {
+        box.classList.add("show", "error");
+        document.getElementById("orig-display").textContent = "";
+        document.getElementById("disc-amount").textContent = "";
+        document.getElementById("final-price").textContent = "Please enter both values.";
+        document.getElementById("final-price").classList.add("error-text");
+        return;
+      }
+
+      const price = Number(priceStr);
+      const disc  = Number(discStr);
+
+      // Reject negative price
+      if (isNaN(price) || price < 0) {
+        box.classList.add("show", "error");
+        document.getElementById("orig-display").textContent = "";
+        document.getElementById("disc-amount").textContent = "";
+        document.getElementById("final-price").textContent = "Price cannot be negative.";
+        document.getElementById("final-price").classList.add("error-text");
+        return;
+      }
+
+      // Discount must be 0–100
+      if (isNaN(disc) || disc < 0 || disc > 100) {
+        box.classList.add("show", "error");
+        document.getElementById("orig-display").textContent = "";
+        document.getElementById("disc-amount").textContent = "";
+        document.getElementById("final-price").textContent = "Discount must be between 0% and 100%.";
+        document.getElementById("final-price").classList.add("error-text");
+        return;
+      }
+
+      // Calculations (round to 2 decimals for display)
+      const discountAmount = Math.round((price * disc / 100) * 100) / 100;
+      const finalPrice     = Math.round((price - discountAmount) * 100) / 100;
+
+      // Show results
+      box.classList.add("show");
+      document.getElementById("orig-display").textContent = money(price);
+      document.getElementById("disc-amount").textContent  = "− " + money(discountAmount);
+      document.getElementById("final-price").textContent  = money(finalPrice);
+      document.getElementById("final-price").classList.add("final");
+    }
+
+    document.getElementById("calc-btn").addEventListener("click", calculate);
+
+    document.getElementById("price").addEventListener("keydown", e => {
+      if (e.key === "Enter") calculate();
+    });
+    document.getElementById("discount").addEventListener("keydown", e => {
+      if (e.key === "Enter") calculate();
+    });
+  </script>
+</body>
+</html>
